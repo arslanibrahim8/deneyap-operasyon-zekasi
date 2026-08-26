@@ -2,34 +2,28 @@
 
   docker compose:  python -m app.scheduler              (surekli)
   make tarama:     python -m app.scheduler --bir-kez    (demo icin elle tetikleme)
-
-Su an kayitli is yok. K1 termin taramasini yazdiginda TEK EKLEME NOKTASI
-asagidaki tarama_calistir() fonksiyonudur — docker-compose ve Makefile
-degistirilmez.
 """
 
 from __future__ import annotations
 
 import argparse
 import logging
-import os
 import time
+
+from app.core.config import ayarlar
+from app.core.veritabani import OturumUret
+from app.services.tarama_servisi import tarama_calistir
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s scheduler %(levelname)s %(message)s")
 gunluk = logging.getLogger(__name__)
 
 
-def tarama_calistir() -> None:
-    """Termin taramasi. Su an bos — K1 buraya yazacak.
-
-    Sirasiyla yapilacaklar (.claude/skills/madde-dogrulama/kabul-kriterleri.md):
-      6.1  termini gecen bekliyor/devam_ediyor gorevleri Gecikti'ye dusur
-           (bu gecisi YALNIZCA burasi yapabilir; kullanici istegiyle yazilamaz)
-      6.2  YAKLASAN_TERMIN_GUNLERI degerine gore T-3 / T-1 isaretle
-      6.3  ilgili sorumluya uygulama ici bildirim uret
-      6.4  risk skorlarini yeniden hesapla; her skor bir gerekce cumlesiyle
-    """
-    gunluk.info("tarama calisti — kayitli is yok (K1 tarama_calistir() icini dolduracak)")
+def bir_tur() -> None:
+    with OturumUret() as oturum:
+        sonuc = tarama_calistir(oturum)
+    gunluk.info("tarama bitti — %s", sonuc.ozet())
+    for satir in sonuc.ayrintilar[:10]:
+        gunluk.info("  %s", satir)
 
 
 def main() -> None:
@@ -40,14 +34,14 @@ def main() -> None:
     argumanlar = ayristirici.parse_args()
 
     if argumanlar.bir_kez:
-        tarama_calistir()
+        bir_tur()
         return
 
-    siklik_dakika = int(os.getenv("TARAMA_SIKLIGI_DAKIKA", "15"))
+    siklik_dakika = ayarlar().tarama_sikligi_dakika
     gunluk.info("zamanlanmis is basladi — her %s dakikada bir", siklik_dakika)
     while True:
         try:
-            tarama_calistir()
+            bir_tur()
         except Exception:  # noqa: BLE001 — tek bir tarama hatasi servisi dusurmesin
             gunluk.exception("tarama hata verdi, sonraki turda tekrar denenecek")
         time.sleep(siklik_dakika * 60)

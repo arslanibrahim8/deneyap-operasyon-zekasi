@@ -71,7 +71,12 @@ def _kapsamli_sorgu(kimlik: Kimlik, filtre: GorevFiltresi) -> Select:
     if filtre.sorumlu_id:
         sorgu = sorgu.where(Gorev.sorumlu_id == filtre.sorumlu_id)
     if filtre.riskli:
-        sorgu = sorgu.where(RiskSkoru.skor >= ayarlar().risk_esigi)
+        # Skor YALNIZCA henuz gecikmemis gorevler icindir (kriter 6.4).
+        # Bayat skor satiri kalsa bile buradan sizmaz — iki katmanli savunma.
+        sorgu = sorgu.where(
+            RiskSkoru.skor >= ayarlar().risk_esigi,
+            Gorev.durum.in_([Durum.BEKLIYOR.value, Durum.DEVAM_EDIYOR.value]),
+        )
     return sorgu
 
 

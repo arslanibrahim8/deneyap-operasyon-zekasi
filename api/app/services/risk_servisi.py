@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from sqlalchemy import Date, cast, func, select
+from sqlalchemy import Date, cast, delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import ayarlar
@@ -85,13 +85,34 @@ def riski_kaydet(oturum: Session, gorev: Gorev, bugun: date) -> RiskSonucu:
     return sonuc
 
 
+ACIK_DURUMLAR = (Durum.BEKLIYOR.value, Durum.DEVAM_EDIYOR.value)
+
+
+def bayat_skorlari_temizle(oturum: Session) -> int:
+    """Acik olmayan gorevlerin risk skoru satirini siler.
+
+    Gorev Gecikti'ye dustugunde eski skor satiri ortada kalirsa riskli=true
+    filtresine sizar ve kriter 6.4 duser: "HENUZ GECIKMEMIS ama riskli gorevler".
+    Gecikmis gorev zaten gecikti; tahmine ihtiyaci yok.
+    """
+    bayatlar = list(
+        oturum.scalars(
+            select(RiskSkoru.gorev_id)
+            .join(Gorev, Gorev.id == RiskSkoru.gorev_id)
+            .where(Gorev.durum.notin_(ACIK_DURUMLAR))
+        )
+    )
+    if bayatlar:
+        oturum.execute(delete(RiskSkoru).where(RiskSkoru.gorev_id.in_(bayatlar)))
+    return len(bayatlar)
+
+
 def tum_riskleri_yenile(oturum: Session, bugun: date) -> int:
     """Zamanlanmis is icin. Yalnizca acik gorevleri skorlar."""
+    bayat_skorlari_temizle(oturum)
     gorevler = list(
         oturum.scalars(
-            select(Gorev).where(
-                Gorev.durum.in_([Durum.BEKLIYOR.value, Durum.DEVAM_EDIYOR.value])
-            )
+            select(Gorev).where(Gorev.durum.in_(ACIK_DURUMLAR))
         ).unique()
     )
     for gorev in gorevler:
