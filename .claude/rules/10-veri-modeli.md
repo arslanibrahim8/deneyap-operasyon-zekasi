@@ -27,7 +27,15 @@ gorev_kriteri(id, gorev_id, metin, zorunlu, karsilandi, gerekce)
 gorev_olayi(id, gorev_id, tip, eski_durum, yeni_durum,
             aciklama, aktor_id, zaman)   ← denetim izi buradan doğar
 risk_skoru(gorev_id, skor, gerekce_metni, hesap_zamani)
+
+bildirim(id, kullanici_id, gorev_id, tip, metin, okundu, zaman)
 ```
+
+> **`bildirim` MVP dokümanındaki 14 tabloluk listede yoktu.** Kabul kriteri 6.3
+> ("ilgili kullanıcıya uygulama içi bildirim düşüyor ve tıklanınca göreve gidiyor")
+> onsuz karşılanamıyor, o yüzden eklendi. Kapsamı **birim değil kullanıcı** bazlıdır:
+> merkez birimine bağlı olmak başkasının bildirimini okuma hakkı vermez.
+> Toplam 15 tablo.
 
 ## Bilgi katmanı (V1)
 
@@ -52,6 +60,7 @@ devir(id, soru_id, atanan_id, cevap, sss_adayi_mi)
 | `gorev_olayi.gorev_id` | `gorev.id` | RESTRICT — denetim izi görevle birlikte silinmez |
 | `gorev_olayi.aktor_id` | `kullanici.id` | RESTRICT |
 | `risk_skoru.gorev_id` | `gorev.id` | CASCADE |
+| `bildirim.kullanici_id` / `bildirim.gorev_id` | `kullanici.id` / `gorev.id` | CASCADE |
 | `parca.belge_id` | `belge.id` | CASCADE |
 | `atif.yanit_id` / `atif.parca_id` | `yanit.id` / `parca.id` | CASCADE / RESTRICT |
 | `devir.soru_id` | `soru.id` | CASCADE |
@@ -75,10 +84,17 @@ CREATE INDEX ix_gorev_termin    ON gorev (termin) WHERE durum IN ('bekliyor','de
 CREATE INDEX ix_gorev_olayi_gorev ON gorev_olayi (gorev_id, zaman DESC);
 CREATE INDEX ix_belge_gecerli   ON belge (baglam_id, aktif, gecerli_baslangic, gecerli_bitis);
 CREATE INDEX ix_parca_embedding ON parca USING ivfflat (embedding vector_cosine_ops);
+CREATE INDEX ix_bildirim_kullanici ON bildirim (kullanici_id, okundu);
 ```
 
 `ix_gorev_termin` kısmi indekstir: zamanlanmış termin taraması yalnızca açık görevlere bakar,
 tamamlanmışları taramaz.
+
+**Autogenerate bu indekslerin hiçbirini üretmez.** Kısmi indeks, ivfflat ve `gorev_olayi`
+tetikleyicisi migration'a elle eklenir; üretilen dosyanın başındaki kontrol listesi bunu hatırlatır.
+
+Enum'lar native PostgreSQL tipi olarak **değil**, `String` + `CheckConstraint` olarak saklanır.
+Sebep: `ALTER TYPE ... ADD VALUE` geri alınamaz, yani `downgrade()` yazılamaz.
 
 ## Değişmez kurallar
 
