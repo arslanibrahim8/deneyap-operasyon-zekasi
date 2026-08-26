@@ -58,14 +58,14 @@ def gecis_dogrula(istek: GecisIstegi) -> None:
     if istek.yeni not in GECERLI_GECISLER[istek.mevcut]:
         raise GecisHatasi(
             "gecersiz_gecis",
-            f"'{istek.mevcut}' durumundan '{istek.yeni}' durumuna gecilemez.",
+            f"'{istek.mevcut}' durumundan '{istek.yeni}' durumuna geçilemez.",
             409,
         )
 
     if istek.yeni in SISTEM_GECISLERI and not istek.aktor_sistem_mi:
         raise GecisHatasi(
             "gecersiz_gecis",
-            f"'{istek.yeni}' durumu yalnizca zamanlanmis is tarafindan yazilir.",
+            f"'{istek.yeni}' durumu yalnızca zamanlanmış iş tarafından yazılır.",
             409,
         )
 
@@ -76,13 +76,13 @@ def gecis_dogrula(istek: GecisIstegi) -> None:
     ):
         raise GecisHatasi(
             "dogrulama_hatasi",
-            f"'{istek.yeni}' durumuna gecerken aciklama zorunludur.",
+            f"'{istek.yeni}' durumuna geçerken açıklama zorunludur.",
             422,
         )
 
     if istek.yeni in KRITER_GEREKEN and not istek.zorunlu_kriterler_karsilandi:
         raise GecisHatasi(
             "kriter_karsilanmadi",
-            "Zorunlu kabul kriterleri isaretlenmeden gorev tamamlanamaz.",
+            "Zorunlu kabul kriterleri işaretlenmeden görev tamamlanamaz.",
             409,
         )

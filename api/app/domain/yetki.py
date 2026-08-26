@@ -85,10 +85,10 @@ def rol_dogrula(kimlik: Kimlik, endpoint: str) -> None:
     if izinli is None:
         raise YetkiHatasi(
             "yetki_yok",
-            f"'{endpoint}' RBAC matrisinde tanimli degil; erisim reddedildi.",
+            f"'{endpoint}' RBAC matrisinde tanımlı değil; erişim reddedildi.",
         )
     if kimlik.rol not in izinli:
-        raise YetkiHatasi("yetki_yok", "Bu islem icin yetkiniz yok.")
+        raise YetkiHatasi("yetki_yok", "Bu işlem için yetkiniz yok.")
 
 
 def kapsam_dogrula(kimlik: Kimlik, kayit_birim_id: int) -> None:
@@ -96,7 +96,7 @@ def kapsam_dogrula(kimlik: Kimlik, kayit_birim_id: int) -> None:
     if kimlik.birim_tur is BirimTuru.MERKEZ:
         return
     if kayit_birim_id != kimlik.birim_id:
-        raise YetkiHatasi("kapsam_disi", "Bu kayit sizin sorumluluk alaninizda degil.")
+        raise YetkiHatasi("kapsam_disi", "Bu kayıt sizin sorumluluk alanınızda değil.")
 
 
 def kapsam_birim_filtresi(kimlik: Kimlik) -> int | None:
@@ -114,11 +114,11 @@ def istenen_birim_dogrula(kimlik: Kimlik, istenen_birim_id: int | None) -> int |
     if istenen_birim_id is None:
         return kapsam
     if kapsam is not None and istenen_birim_id != kapsam:
-        raise YetkiHatasi("kapsam_disi", "Bu birim sizin sorumluluk alaninizda degil.")
+        raise YetkiHatasi("kapsam_disi", "Bu birim sizin sorumluluk alanınızda değil.")
     return istenen_birim_id
 
 
 def sahiplik_dogrula(kimlik: Kimlik, kayit_kullanici_id: int) -> None:
     """Kisisel kuyruklar (bildirim) icin. Merkez birimi olmak yetki vermez."""
     if kayit_kullanici_id != kimlik.kullanici_id:
-        raise YetkiHatasi("kapsam_disi", "Bu kayit size ait degil.")
+        raise YetkiHatasi("kapsam_disi", "Bu kayıt size ait değil.")
