@@ -1,0 +1,48 @@
+# Ortam ve sırlar
+.env
+.env.local
+api/.env
+web/.env
+secrets/
+
+# Claude Code — kişisel ayarlar takıma commit edilmez
+.claude/settings.local.json
+.claude/durum/
+CLAUDE.local.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Node
+node_modules/
+web/dist/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+
+# Docker / veritabanı
+pgdata/
+*.dump
+
+# Demo çıktıları (büyük dosyalar depoya girmez)
+demo/kayit/
+*.mp4
+*.mov
+
+# İşletim sistemi ve editör
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

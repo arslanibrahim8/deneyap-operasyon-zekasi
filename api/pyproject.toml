@@ -1,0 +1,52 @@
+[project]
+name = "deneyap-operasyon-zekasi-api"
+version = "0.1.0"
+description = "DENEYAP Operasyon Zekasi — API ve zamanlanmis isler"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14",
+    "psycopg[binary]>=3.2",
+    "pgvector>=0.3",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "python-jose[cryptography]>=3.3",
+    "argon2-cffi>=23.1",
+    "python-multipart>=0.0.12",
+    "apscheduler>=3.10",
+    "httpx>=0.27",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# E,F: pyflakes/pycodestyle · I: import sirasi · UP: modern sozdizimi
+# ANN: tip zorunlulugu (40-kod-standardi.md) · B: bugbear
+select = ["E", "F", "I", "UP", "B", "ANN", "RUF"]
+ignore = [
+    "ANN401",  # Any: 40-kod-standardi.md zaten yasakliyor, ruff cift uyari vermesin
+    "E501",    # satir uzunlugunu formatter yonetir
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Testlerde donus tipi zorunlu degil; migration'lari Alembic uretir
+"tests/**" = ["ANN"]
+"alembic/versions/*" = ["ANN", "E", "F", "I", "UP", "B", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

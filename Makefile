@@ -1,0 +1,60 @@
+# DENEYAP Operasyon Zekasi
+.DEFAULT_GOAL := yardim
+.PHONY: yardim kurulum env-kontrol up down loglar seed migrate revision tarama test test-hizli format lint temiz
+
+yardim:  ## Bu listeyi goster
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
+
+kurulum:  ## Ilk kurulum: .env olustur, python ve node bagimliliklarini kur
+	@test -f .env || (cp .env.example .env && echo "  .env olusturuldu — JWT_GIZLI_ANAHTAR degerini degistir")
+	cd api && uv sync
+	cd web && npm install
+
+env-kontrol:
+	@test -f .env || { \
+		echo "HATA: .env dosyasi yok. Docker servisleri .env olmadan baslamaz."; \
+		echo "Cozum:  make kurulum      (veya: cp .env.example .env)"; \
+		exit 1; \
+	}
+
+up: env-kontrol  ## db + api + scheduler + web ayaga kalkar
+	docker compose up -d --build
+	@echo "  api  -	 http://localhost:$${API_PORT:-8000}/docs"
+	@echo "  web  -	 http://localhost:$${WEB_PORT:-5173}"
+
+down:  ## Servisleri durdur
+	docker compose down
+
+loglar:  ## Servis loglarini izle
+	docker compose logs -f --tail=100
+
+migrate: env-kontrol  ## Alembic migration'lari uygula
+	docker compose exec api alembic upgrade head
+
+revision:  ## Yeni migration uret — make revision m="aciklama"
+	@test -n "$(m)" || (echo "HATA: aciklama gerekli. Ornek: make revision m=\"gorev tablosu\""; exit 1)
+	docker compose exec api alembic revision --autogenerate -m "$(m)"
+	@echo "  Uretilen dosyayi OKU: api/alembic/versions/ — autogenerate indeks ve tetikleyici kacirir"
+
+seed: env-kontrol  ## Sentetik veriyi yukle (kasten bozukluk enjekte edilmis)
+	docker compose exec api python -m app.services.seed
+
+tarama: env-kontrol  ## Termin taramasini elle tetikle (demo icin)
+	docker compose exec api python -m app.scheduler --bir-kez
+
+test-hizli:  ## Uc TDD alaninin birim testleri — commit oncesi hook bunu kosar
+	cd api && .venv/bin/pytest tests/birim -q --no-header
+
+test:  ## Tum test paketi
+	cd api && .venv/bin/pytest -q
+
+format:  ## Kodu bicimlendir
+	cd api && .venv/bin/ruff format .
+	cd web && npm run format
+
+lint:  ## Linter
+	cd api && .venv/bin/ruff check .
+	cd web && npm run lint
+
+temiz:  ## Konteyner ve veritabani birimini sil — VERI KAYBEDER
+	docker compose down -v
