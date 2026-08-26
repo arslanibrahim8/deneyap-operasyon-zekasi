@@ -46,17 +46,21 @@ tarama: env-kontrol  ## Termin taramasini elle tetikle (demo icin)
 	docker compose exec api python -m app.scheduler --bir-kez
 
 test-hizli:  ## Uc TDD alaninin birim testleri — commit oncesi hook bunu kosar
-	cd api && .venv/bin/pytest tests/birim -q --no-header
+	@if [ -x api/.venv/bin/pytest ]; then cd api && .venv/bin/pytest tests/birim -q --no-header; \
+	else docker compose exec -T api pytest tests/birim -q --no-header; fi
 
 test:  ## Tum test paketi
-	cd api && .venv/bin/pytest -q
+	@if [ -x api/.venv/bin/pytest ]; then cd api && .venv/bin/pytest -q; \
+	else docker compose exec -T api pytest -q; fi
 
 format:  ## Kodu bicimlendir
-	cd api && .venv/bin/ruff format .
+	@if [ -x api/.venv/bin/ruff ]; then cd api && .venv/bin/ruff format .; \
+	else docker compose exec -T api ruff format .; fi
 	cd web && npm run format
 
 lint:  ## Linter
-	cd api && .venv/bin/ruff check .
+	@if [ -x api/.venv/bin/ruff ]; then cd api && .venv/bin/ruff check .; \
+	else docker compose exec -T api ruff check .; fi
 	cd web && npm run lint
 
 temiz:  ## Konteyner ve veritabani birimini sil — VERI KAYBEDER
