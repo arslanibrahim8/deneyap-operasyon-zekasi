@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "${POSTGRES_PORT:-15432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -24,7 +24,7 @@ services:
     build: ./api
     env_file: .env
     ports:
-      - "${API_PORT:-8000}:8000"
+      - "${API_PORT:-18000}:8000"
     volumes:
       - ./api:/uygulama
     command: >
@@ -51,7 +51,7 @@ services:
     build: ./web
     env_file: .env
     ports:
-      - "${WEB_PORT:-5173}:5173"
+      - "${WEB_PORT:-15173}:5173"
     volumes:
       - ./web:/uygulama
       - /uygulama/node_modules

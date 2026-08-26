@@ -28,11 +28,15 @@ make seed          # sentetik veri (kasten bozukluk enjekte edilmiş)
 
 | Ne | Nerede |
 |---|---|
-| API | http://localhost:8000 |
-| API dokümanı | http://localhost:8000/docs |
-| Sağlık ucu | http://localhost:8000/saglik |
-| Arayüz | http://localhost:5173 |
-| Veritabanı | `localhost:5432` (`.env` içindeki kullanıcı/parola) |
+| API | http://localhost:18000 |
+| API dokümanı | http://localhost:18000/docs |
+| Sağlık ucu | http://localhost:18000/saglik |
+| Arayüz | http://localhost:15173 |
+| Veritabanı | `localhost:15432` (`.env` içindeki kullanıcı/parola) |
+
+Portlar `.env` içinden değiştirilebilir (`API_PORT`, `WEB_PORT`, `POSTGRES_PORT`).
+Varsayılanlar 8000/5173/5432 gibi kalabalık portlardan kasten uzak seçildi; `make up`
+başlamadan önce çakışmayı denetler ve portu kimin tuttuğunu söyler.
 
 Sorun çıkarsa: `make loglar` · Sıfırdan başla: `make temiz && make up`
 

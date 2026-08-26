@@ -1,6 +1,6 @@
 # DENEYAP Operasyon Zekasi
 .DEFAULT_GOAL := yardim
-.PHONY: yardim kurulum env-kontrol up down loglar seed migrate revision tarama test test-hizli format lint temiz
+.PHONY: yardim kurulum env-kontrol port-kontrol up down loglar seed migrate revision tarama test test-hizli format lint temiz
 
 yardim:  ## Bu listeyi goster
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -17,10 +17,13 @@ env-kontrol:
 		exit 1; \
 	}
 
-up: env-kontrol  ## db + api + scheduler + web ayaga kalkar
+port-kontrol:
+	@./scripts/port-kontrol.sh
+
+up: env-kontrol port-kontrol  ## db + api + scheduler + web ayaga kalkar
 	docker compose up -d --build
-	@echo "  api  -	 http://localhost:$${API_PORT:-8000}/docs"
-	@echo "  web  -	 http://localhost:$${WEB_PORT:-5173}"
+	@echo "  api  -> http://localhost:$$(grep -E '^API_PORT=' .env | cut -d= -f2)/docs"
+	@echo "  web  -> http://localhost:$$(grep -E '^WEB_PORT=' .env | cut -d= -f2)"
 
 down:  ## Servisleri durdur
 	docker compose down
