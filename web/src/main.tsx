@@ -1,11 +1,12 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import "./index.css";
 
 // VITE_MOCK=1 iken mock sunucu devreye girer: arayuz API'yi beklemeden calisir.
 // Gun 1 sabahi K3'un ilerleyebilmesinin sebebi budur (.env icinde ayarlanir).
 async function baslat(): Promise<void> {
-  if (import.meta.env.VITE_MOCK === "1") {
+  if (import.meta.env.VITE_MOCK === "1") {  // gercek API varken kapali tutulur
     try {
       const { worker } = await import("./api/mock/browser");
       await worker.start({ onUnhandledRequest: "bypass" });
