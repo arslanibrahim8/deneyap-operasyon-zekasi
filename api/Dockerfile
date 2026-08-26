@@ -11,7 +11,7 @@ ENV PYTHONUNBUFFERED=1 \
 
 # Bagimliliklari once kur: kod degisince katman yeniden kurulmaz
 COPY pyproject.toml ./
-RUN uv sync --no-install-project --group dev 2>/dev/null || uv pip install --system -r pyproject.toml
+RUN uv sync --no-install-project
 
 COPY . .
 

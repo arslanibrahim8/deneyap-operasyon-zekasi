@@ -46,3 +46,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# MSW postinstall ile uretilir
+web/public/mockServiceWorker.js

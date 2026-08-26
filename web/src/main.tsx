@@ -6,8 +6,14 @@ import App from "./App";
 // Gun 1 sabahi K3'un ilerleyebilmesinin sebebi budur (.env icinde ayarlanir).
 async function baslat(): Promise<void> {
   if (import.meta.env.VITE_MOCK === "1") {
-    const { worker } = await import("./api/mock/browser");
-    await worker.start({ onUnhandledRequest: "bypass" });
+    try {
+      const { worker } = await import("./api/mock/browser");
+      await worker.start({ onUnhandledRequest: "bypass" });
+    } catch (e) {
+      // Mock baslatilamadi (service worker dosyasi yok olabilir: npm run postinstall).
+      // Uygulama yine de acilir; istekler gercek API'ye gider.
+      console.warn("Mock sunucu baslatilamadi, gercek API kullanilacak:", e);
+    }
   }
 
   const kok = document.getElementById("kok");

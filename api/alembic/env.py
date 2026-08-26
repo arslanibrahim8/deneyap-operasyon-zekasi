@@ -26,10 +26,10 @@ if not veritabani_url:
     raise RuntimeError("DATABASE_URL tanimli degil. .env dosyasini kontrol et (cp .env.example .env).")
 config.set_main_option("sqlalchemy.url", veritabani_url)
 
-# Modeller tanimlandikca burasi doldurulur:
-#   from app.models import Taban
-#   target_metadata = Taban.metadata
-target_metadata = None
+# Yeni model app.models altinda tanimlanip Taban'i miras aldiginda otomatik gorulur.
+from app.models import Taban  # noqa: E402
+
+target_metadata = Taban.metadata
 
 
 def cevrimdisi_calistir() -> None:

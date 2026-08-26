@@ -10,3 +10,18 @@ Bilgi   (V1): belge, parca, soru, yanit, atif, devir
 gorev_olayi APPEND-ONLY: update/delete metodu yazilmaz, veritabani tetikleyicisi ile de
 engellenir (kabul kriteri 4.2).
 """
+
+from __future__ import annotations
+
+from sqlalchemy.orm import DeclarativeBase
+
+
+class Taban(DeclarativeBase):
+    """Tum modellerin miras aldigi deklaratif taban.
+
+    Alembic autogenerate Taban.metadata uzerinden calisir (alembic/env.py).
+    Yeni model bu sinifi miras alir; baska bir kayit adimi yoktur.
+    """
+
+
+__all__ = ["Taban"]
