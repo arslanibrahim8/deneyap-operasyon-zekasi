@@ -1,0 +1,100 @@
+"""Risk servisi — domain kurallarina girdi toplar ve sonucu saklar.
+
+Kural motoru saf ve DB'siz (app/domain/risk/). Burasi yalnizca veriyi toplar,
+esigi .env'den okur ve sonucu risk_skoru tablosuna yazar.
+"""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+
+from sqlalchemy import Date, cast, func, select
+from sqlalchemy.orm import Session
+
+from app.core.config import ayarlar
+from app.domain.enums import Durum, Oncelik
+from app.domain.risk.kurallar import RiskGirdisi
+from app.domain.risk.motor import RiskSonucu, skor_hesapla
+from app.models import Gorev, GorevOlayi, RiskSkoru
+
+
+def _birim_gecmisi(oturum: Session, birim_id: int, bugun: date) -> tuple[float, int]:
+    """(gecikme orani, degerlendirilen gorev sayisi).
+
+    'Gec tamamlandi' = tamamlandi olayinin zamani termini gecmis.
+    """
+    baslangic = bugun - timedelta(days=ayarlar().risk_gecmis_pencere_gun)
+    satir = oturum.execute(
+        select(
+            func.count().filter(cast(GorevOlayi.zaman, Date) > Gorev.termin),
+            func.count(),
+        )
+        .select_from(Gorev)
+        .join(GorevOlayi, GorevOlayi.gorev_id == Gorev.id)
+        .where(
+            Gorev.birim_id == birim_id,
+            GorevOlayi.yeni_durum == Durum.TAMAMLANDI.value,
+            cast(GorevOlayi.zaman, Date) >= baslangic,
+        )
+    ).one()
+    gec, toplam = int(satir[0] or 0), int(satir[1] or 0)
+    return (gec / toplam if toplam else 0.0), toplam
+
+
+def _sorumlu_yuku(oturum: Session, sorumlu_id: int) -> int:
+    return int(
+        oturum.scalar(
+            select(func.count())
+            .select_from(Gorev)
+            .where(
+                Gorev.sorumlu_id == sorumlu_id,
+                Gorev.durum.in_([Durum.BEKLIYOR.value, Durum.DEVAM_EDIYOR.value]),
+            )
+        )
+        or 0
+    )
+
+
+def girdi_topla(oturum: Session, gorev: Gorev, bugun: date) -> RiskGirdisi:
+    oran, sayi = _birim_gecmisi(oturum, gorev.birim_id, bugun)
+    return RiskGirdisi(
+        durum=Durum(gorev.durum),
+        termin=gorev.termin,
+        oncelik=Oncelik(gorev.oncelik),
+        simdi=bugun,
+        birim_gecmis_gecikme_orani=oran,
+        birim_gecmis_gorev_sayisi=sayi,
+        sorumlu_acik_gorev_sayisi=_sorumlu_yuku(oturum, gorev.sorumlu_id),
+    )
+
+
+def gorev_riski(oturum: Session, gorev: Gorev, bugun: date) -> RiskSonucu:
+    return skor_hesapla(girdi_topla(oturum, gorev, bugun), esik=ayarlar().risk_esigi)
+
+
+def riski_kaydet(oturum: Session, gorev: Gorev, bugun: date) -> RiskSonucu:
+    """Skoru hesaplar ve risk_skoru tablosuna yazar (gorev basina tek satir)."""
+    sonuc = gorev_riski(oturum, gorev, bugun)
+    kayit = oturum.get(RiskSkoru, gorev.id)
+    if kayit is None:
+        kayit = RiskSkoru(gorev_id=gorev.id)
+        oturum.add(kayit)
+    kayit.skor = sonuc.skor
+    kayit.gerekce_metni = sonuc.gerekce_metni  # gerekce ZORUNLU; motor bos birakmaz
+    kayit.hesap_zamani = func.now()
+    return sonuc
+
+
+def tum_riskleri_yenile(oturum: Session, bugun: date) -> int:
+    """Zamanlanmis is icin. Yalnizca acik gorevleri skorlar."""
+    gorevler = list(
+        oturum.scalars(
+            select(Gorev).where(
+                Gorev.durum.in_([Durum.BEKLIYOR.value, Durum.DEVAM_EDIYOR.value])
+            )
+        ).unique()
+    )
+    for gorev in gorevler:
+        riski_kaydet(oturum, gorev, bugun)
+    oturum.commit()
+    return len(gorevler)
