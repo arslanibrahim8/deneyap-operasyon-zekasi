@@ -68,9 +68,7 @@ def devirleri_listele(
     kayitlar, toplam = asistan_servisi.devirleri_listele(
         oturum, sayfalama.atla, sayfalama.boyut, yalnizca_acik=yalnizca_acik
     )
-    return Sayfa(
-        veriler=kayitlar, sayfa=sayfalama.sayfa, boyut=sayfalama.boyut, toplam=toplam
-    )
+    return Sayfa(veriler=kayitlar, sayfa=sayfalama.sayfa, boyut=sayfalama.boyut, toplam=toplam)
 
 
 @yonlendirici.post(

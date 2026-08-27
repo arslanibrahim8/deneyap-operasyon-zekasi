@@ -16,25 +16,25 @@ from __future__ import annotations
 import random
 from datetime import UTC, date, datetime, timedelta
 
-from sqlalchemy import delete, select, text
+from sqlalchemy import delete, text
 from sqlalchemy.orm import Session
 
 from app.core.config import ayarlar
 from app.core.guvenlik import parola_ozetle
 from app.core.veritabani import OturumUret
-from app.domain.enums import BaglamTuru, BirimTuru, Durum, Kaynak, OlayTipi, Oncelik, Rol
-from app.data.katalog import KAYNAK_KATALOGU, KAYNAK_DIZINI
+from app.data.katalog import KAYNAK_DIZINI, KAYNAK_KATALOGU
 from app.domain.asistan import bolumle
+from app.domain.enums import BaglamTuru, BirimTuru, Durum, Kaynak, OlayTipi, Oncelik, Rol
 from app.models import (
     Atif,
     Baglam,
     Belge,
     Bildirim,
     Birim,
+    Devir,
     Gorev,
     GorevKriteri,
     GorevOlayi,
-    Devir,
     GorevSablonu,
     Kullanici,
     Parca,
@@ -45,22 +45,38 @@ from app.models import (
 from app.services.iller import ADLAR, ILLER, SOYADLAR
 
 GOREV_KALIPLARI = (
-    ("{donem} dönemi atölye envanter bildirimi",
-     "İl atölyesindeki demirbaş listesi güncellenip merkeze iletilecek. EK-3 formu kullanılır."),
-    ("{donem} başvuru duyurusunun il hesaplarından paylaşımı",
-     "Merkezden gönderilen görsel ve metin il sosyal medya hesaplarında yayımlanacak."),
-    ("{donem} dönemi öğrenci devam çizelgesi teslimi",
-     "Aylık devam çizelgeleri imzalı olarak koordinatörlüğe iletilecek."),
-    ("Atölye eğitmen değerlendirme formlarının toplanması",
-     "Dönem sonu eğitmen değerlendirme formları öğrencilerden toplanıp sisteme girilecek."),
-    ("{donem} tanıtım günü organizasyonu",
-     "İl merkezinde tanıtım günü planlanacak, katılımcı listesi merkeze bildirilecek."),
-    ("Laboratuvar güvenlik denetimi raporu",
-     "Atölyedeki güvenlik ekipmanları kontrol edilip rapor yüklenecek."),
-    ("Mezun öğrenci takip anketi uygulaması",
-     "Geçen dönem mezunlarına takip anketi uygulanacak, sonuçlar özetlenecek."),
-    ("Dönemlik malzeme talep listesinin iletilmesi",
-     "Gelecek dönem için ihtiyaç duyulan malzeme listesi hazırlanıp gönderilecek."),
+    (
+        "{donem} dönemi atölye envanter bildirimi",
+        "İl atölyesindeki demirbaş listesi güncellenip merkeze iletilecek. EK-3 formu kullanılır.",
+    ),
+    (
+        "{donem} başvuru duyurusunun il hesaplarından paylaşımı",
+        "Merkezden gönderilen görsel ve metin il sosyal medya hesaplarında yayımlanacak.",
+    ),
+    (
+        "{donem} dönemi öğrenci devam çizelgesi teslimi",
+        "Aylık devam çizelgeleri imzalı olarak koordinatörlüğe iletilecek.",
+    ),
+    (
+        "Atölye eğitmen değerlendirme formlarının toplanması",
+        "Dönem sonu eğitmen değerlendirme formları öğrencilerden toplanıp sisteme girilecek.",
+    ),
+    (
+        "{donem} tanıtım günü organizasyonu",
+        "İl merkezinde tanıtım günü planlanacak, katılımcı listesi merkeze bildirilecek.",
+    ),
+    (
+        "Laboratuvar güvenlik denetimi raporu",
+        "Atölyedeki güvenlik ekipmanları kontrol edilip rapor yüklenecek.",
+    ),
+    (
+        "Mezun öğrenci takip anketi uygulaması",
+        "Geçen dönem mezunlarına takip anketi uygulanacak, sonuçlar özetlenecek.",
+    ),
+    (
+        "Dönemlik malzeme talep listesinin iletilmesi",
+        "Gelecek dönem için ihtiyaç duyulan malzeme listesi hazırlanıp gönderilecek.",
+    ),
 )
 
 KRITER_KALIPLARI = (
@@ -83,8 +99,18 @@ def _temizle(oturum: Session) -> None:
     bu YALNIZCA seed'e ozgu bir kacamaktir."""
     oturum.execute(text("ALTER TABLE gorev_olayi DISABLE TRIGGER trg_gorev_olayi_append_only"))
     for model in (
-        Atif, Yanit, Devir, Soru, Bildirim, RiskSkoru, GorevOlayi, GorevKriteri, Gorev, GorevSablonu,
-        Parca, Belge,
+        Atif,
+        Yanit,
+        Devir,
+        Soru,
+        Bildirim,
+        RiskSkoru,
+        GorevOlayi,
+        GorevKriteri,
+        Gorev,
+        GorevSablonu,
+        Parca,
+        Belge,
     ):
         oturum.execute(delete(model))
     oturum.execute(text("ALTER TABLE gorev_olayi ENABLE TRIGGER trg_gorev_olayi_append_only"))
@@ -96,6 +122,19 @@ def _temizle(oturum: Session) -> None:
 
 def _olay(gorev_id: int, tip: OlayTipi, zaman: datetime, **kw: object) -> GorevOlayi:
     return GorevOlayi(gorev_id=gorev_id, tip=tip.value, zaman=zaman, **kw)  # type: ignore[arg-type]
+
+
+# Il sorumlusu e-postasi BIRIM ID'sinden degil IL ADINDAN turetilir.
+# Seed her kosusunda birim id'leri kayiyor (dizi sifirlanmiyor); id'ye bagli
+# e-posta bir sonraki seed'den sonra var olmayan bir hesaba isaret ediyordu ve
+# giris ekranindaki demo dugmesi calismiyordu.
+_HARF = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosucgiosu")
+
+
+def il_epostasi(il: str) -> str:
+    """'Şanlıurfa' -> 'sanliurfa@deneyap.test'. Kararli ve okunur."""
+    slug = il.translate(_HARF).lower().replace(" ", "-")
+    return f"{slug}@deneyap.test"
 
 
 def _kaynaklari_yukle(oturum: Session, baglamlar: dict[str, Baglam]) -> tuple[int, int]:
@@ -126,6 +165,7 @@ def _kaynaklari_yukle(oturum: Session, baglamlar: dict[str, Baglam]) -> tuple[in
                 Parca(
                     belge_id=belge.id,
                     metin=parca.metin,
+                    baslik=parca.baslik,
                     madde_no=parca.madde_no,
                     sayfa=parca.sayfa,
                     embedding=None,  # gomme ureten model ortami baglaninca doldurulur
@@ -177,7 +217,7 @@ def calistir() -> dict[str, int]:
         for i, birim in enumerate(il_birimleri):
             k = Kullanici(
                 ad=_ad(i),
-                eposta=f"il{birim.id}@deneyap.test",
+                eposta=il_epostasi(birim.il),
                 parola_ozeti=ozet_parola,
                 rol=Rol.IL_SORUMLUSU.value,
                 birim_id=birim.id,
@@ -217,8 +257,8 @@ def calistir() -> dict[str, int]:
         oturum.flush()
 
         # ── Bozukluk profilleri icin kurbanlar ────────────────────────────
-        kronik_il = il_birimleri[ILLER.index("Erzurum")]          # 1: kronik geciken il
-        yuklu_sorumlu = il_sorumlulari[ILLER.index("Konya")]      # 2: asiri yuklenmis sorumlu
+        kronik_il = il_birimleri[ILLER.index("Erzurum")]  # 1: kronik geciken il
+        yuklu_sorumlu = il_sorumlulari[ILLER.index("Konya")]  # 2: asiri yuklenmis sorumlu
         sorumlu_haritasi = {k.birim_id: k for k in il_sorumlulari}
 
         gorevler: list[Gorev] = []
@@ -259,8 +299,11 @@ def calistir() -> dict[str, int]:
                 if termin >= bugun - timedelta(days=3):
                     continue
                 _gorev_ekle(
-                    birim, termin, Durum.TAMAMLANDI,
-                    rastgele.choice(list(Oncelik)), Kaynak.GENELGE,
+                    birim,
+                    termin,
+                    Durum.TAMAMLANDI,
+                    rastgele.choice(list(Oncelik)),
+                    Kaynak.GENELGE,
                 )
                 gorev = gorevler[-1]
                 oturum.flush()
@@ -291,51 +334,123 @@ def calistir() -> dict[str, int]:
                     for k in gorev.kriterler:
                         k.karsilandi = True
 
-                olaylar.append(_olay(
-                    gorev.id, OlayTipi.OLUSTURULDU,
-                    datetime.combine(gorev.olusturma_zamani.date(), datetime.min.time(), UTC),
-                    yeni_durum=Durum.BEKLIYOR.value, aciklama="Görev oluşturuldu (genelge).",
-                    aktor_id=merkez_op.id,
-                ))
-                olaylar.append(_olay(
-                    gorev.id, OlayTipi.DURUM_DEGISIKLIGI,
-                    datetime.combine(basla, datetime.min.time(), UTC),
-                    eski_durum=Durum.BEKLIYOR.value, yeni_durum=Durum.DEVAM_EDIYOR.value,
-                    aciklama="Çalışmaya başlandı.", aktor_id=gorev.sorumlu_id,
-                ))
-                olaylar.append(_olay(
-                    gorev.id, OlayTipi.DURUM_DEGISIKLIGI,
-                    datetime.combine(bitis, datetime.min.time(), UTC),
-                    eski_durum=Durum.DEVAM_EDIYOR.value, yeni_durum=Durum.TAMAMLANDI.value,
-                    aciklama=kapanis_notu, aktor_id=gorev.sorumlu_id,
-                ))
+                olaylar.append(
+                    _olay(
+                        gorev.id,
+                        OlayTipi.OLUSTURULDU,
+                        datetime.combine(gorev.olusturma_zamani.date(), datetime.min.time(), UTC),
+                        yeni_durum=Durum.BEKLIYOR.value,
+                        aciklama="Görev oluşturuldu (genelge).",
+                        aktor_id=merkez_op.id,
+                    )
+                )
+                olaylar.append(
+                    _olay(
+                        gorev.id,
+                        OlayTipi.DURUM_DEGISIKLIGI,
+                        datetime.combine(basla, datetime.min.time(), UTC),
+                        eski_durum=Durum.BEKLIYOR.value,
+                        yeni_durum=Durum.DEVAM_EDIYOR.value,
+                        aciklama="Çalışmaya başlandı.",
+                        aktor_id=gorev.sorumlu_id,
+                    )
+                )
+                olaylar.append(
+                    _olay(
+                        gorev.id,
+                        OlayTipi.DURUM_DEGISIKLIGI,
+                        datetime.combine(bitis, datetime.min.time(), UTC),
+                        eski_durum=Durum.DEVAM_EDIYOR.value,
+                        yeni_durum=Durum.TAMAMLANDI.value,
+                        aciklama=kapanis_notu,
+                        aktor_id=gorev.sorumlu_id,
+                    )
+                )
 
         # ── Acik gorevler: demo bunlar olmadan olmaz ──────────────────────
         demo_iller = [il_birimleri[ILLER.index(x)] for x in ("Ankara", "İzmir", "Trabzon", "Bursa")]
         acik_plan = [
             # (birim, termin farki, durum, oncelik) — negatif = termini gecmis
-            (demo_iller[0], -2, Durum.BEKLIYOR, Oncelik.KRITIK),   # 6.1 taranmayi bekliyor
+            (demo_iller[0], -2, Durum.BEKLIYOR, Oncelik.KRITIK),  # 6.1 taranmayi bekliyor
             (demo_iller[1], -5, Durum.DEVAM_EDIYOR, Oncelik.YUKSEK),
-            (demo_iller[2], 3, Durum.BEKLIYOR, Oncelik.KRITIK),    # 6.2 T-3
+            (demo_iller[2], 3, Durum.BEKLIYOR, Oncelik.KRITIK),  # 6.2 T-3
             (demo_iller[3], 1, Durum.DEVAM_EDIYOR, Oncelik.YUKSEK),  # 6.2 T-1
-            (kronik_il, 4, Durum.BEKLIYOR, Oncelik.YUKSEK),        # 6.4 riskli ama gecikmemis
+            (kronik_il, 4, Durum.BEKLIYOR, Oncelik.YUKSEK),  # 6.4 riskli ama gecikmemis
         ]
         for birim, fark, durum, oncelik in acik_plan:
             g = _gorev_ekle(birim, bugun + timedelta(days=fark), durum, oncelik, Kaynak.GENELGE)
             oturum.flush()
-            olaylar.append(_olay(
-                g.id, OlayTipi.OLUSTURULDU,
-                datetime.combine(g.olusturma_zamani.date(), datetime.min.time(), UTC),
-                yeni_durum=Durum.BEKLIYOR.value, aciklama="Görev oluşturuldu (genelge).",
-                aktor_id=merkez_op.id,
-            ))
+            olaylar.append(
+                _olay(
+                    g.id,
+                    OlayTipi.OLUSTURULDU,
+                    datetime.combine(g.olusturma_zamani.date(), datetime.min.time(), UTC),
+                    yeni_durum=Durum.BEKLIYOR.value,
+                    aciklama="Görev oluşturuldu (genelge).",
+                    aktor_id=merkez_op.id,
+                )
+            )
             if durum is Durum.DEVAM_EDIYOR:
-                olaylar.append(_olay(
-                    g.id, OlayTipi.DURUM_DEGISIKLIGI,
-                    datetime.combine(bugun - timedelta(days=2), datetime.min.time(), UTC),
-                    eski_durum=Durum.BEKLIYOR.value, yeni_durum=Durum.DEVAM_EDIYOR.value,
-                    aciklama="Çalışmaya başlandı.", aktor_id=g.sorumlu_id,
-                ))
+                olaylar.append(
+                    _olay(
+                        g.id,
+                        OlayTipi.DURUM_DEGISIKLIGI,
+                        datetime.combine(bugun - timedelta(days=2), datetime.min.time(), UTC),
+                        eski_durum=Durum.BEKLIYOR.value,
+                        yeni_durum=Durum.DEVAM_EDIYOR.value,
+                        aciklama="Çalışmaya başlandı.",
+                        aktor_id=g.sorumlu_id,
+                    )
+                )
+
+        # ── Zemin: her ilde is olsun ──────────────────────────────────────
+        # Yukaridaki acik_plan kabul kriterlerini GOSTERMEK icin kurgulanmis 5
+        # gorevdir; tek basina birakilinca 81 ilin 76'sinda "acik goreviniz yok"
+        # yaziyordu. Juri rastgele bir il sorumlusuyla girip bos ekran gorurse
+        # urunun calistigina degil, verinin sahte olduguna ikna olur.
+        #
+        # Terminler kasten UZAK (10-50 gun): risk sinyali Erzurum ve Konya'da
+        # yogun kalsin, zemin gurultusu onlari bastirmasin.
+        kurgulu = {kronik_il.id, yuklu_sorumlu.birim_id} | {b.id for b in demo_iller}
+        for birim in il_birimleri:
+            if birim.id in kurgulu or rastgele.random() > 0.75:
+                continue
+            for _ in range(rastgele.randint(1, 3)):
+                durum = Durum.DEVAM_EDIYOR if rastgele.random() < 0.45 else Durum.BEKLIYOR
+                g = _gorev_ekle(
+                    birim,
+                    bugun + timedelta(days=rastgele.randint(10, 50)),
+                    durum,
+                    rastgele.choice((Oncelik.DUSUK, Oncelik.ORTA, Oncelik.ORTA, Oncelik.YUKSEK)),
+                    rastgele.choice((Kaynak.GENELGE, Kaynak.MANUEL)),
+                )
+                oturum.flush()
+                olaylar.append(
+                    _olay(
+                        g.id,
+                        OlayTipi.OLUSTURULDU,
+                        datetime.combine(g.olusturma_zamani.date(), datetime.min.time(), UTC),
+                        yeni_durum=Durum.BEKLIYOR.value,
+                        aciklama="Görev oluşturuldu.",
+                        aktor_id=merkez_op.id,
+                    )
+                )
+                if durum is Durum.DEVAM_EDIYOR:
+                    olaylar.append(
+                        _olay(
+                            g.id,
+                            OlayTipi.DURUM_DEGISIKLIGI,
+                            datetime.combine(
+                                bugun - timedelta(days=rastgele.randint(1, 6)),
+                                datetime.min.time(),
+                                UTC,
+                            ),
+                            eski_durum=Durum.BEKLIYOR.value,
+                            yeni_durum=Durum.DEVAM_EDIYOR.value,
+                            aciklama="Çalışmaya başlandı.",
+                            aktor_id=g.sorumlu_id,
+                        )
+                    )
 
         # Profil 2: asiri yuklenmis sorumlu — 14 esazamanli acik gorev
         yuklu_birim = next(b for b in il_birimleri if b.id == yuklu_sorumlu.birim_id)
@@ -348,12 +463,16 @@ def calistir() -> dict[str, int]:
                 Kaynak.MANUEL,
             )
             oturum.flush()
-            olaylar.append(_olay(
-                g.id, OlayTipi.OLUSTURULDU,
-                datetime.combine(g.olusturma_zamani.date(), datetime.min.time(), UTC),
-                yeni_durum=Durum.BEKLIYOR.value, aciklama="Görev oluşturuldu.",
-                aktor_id=merkez_op.id,
-            ))
+            olaylar.append(
+                _olay(
+                    g.id,
+                    OlayTipi.OLUSTURULDU,
+                    datetime.combine(g.olusturma_zamani.date(), datetime.min.time(), UTC),
+                    yeni_durum=Durum.BEKLIYOR.value,
+                    aciklama="Görev oluşturuldu.",
+                    aktor_id=merkez_op.id,
+                )
+            )
 
         oturum.add_all(olaylar)
         oturum.commit()

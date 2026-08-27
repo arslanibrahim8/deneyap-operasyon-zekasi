@@ -84,7 +84,9 @@ def test_liste_uclari_sayfa_zarfi_donuyor(istemci: httpx.Client, merkez, yonetic
 
     govde = y.json()
     assert isinstance(govde, dict), f"{yol} ciplak dizi donuyor"
-    assert {"veriler", "sayfa", "boyut", "toplam"} <= set(govde), f"{yol} sayfa zarfi eksik: {govde.keys()}"
+    assert {"veriler", "sayfa", "boyut", "toplam"} <= set(govde), (
+        f"{yol} sayfa zarfi eksik: {govde.keys()}"
+    )
     assert isinstance(govde["veriler"], list)
 
 

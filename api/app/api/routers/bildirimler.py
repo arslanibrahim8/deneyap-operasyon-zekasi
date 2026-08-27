@@ -23,9 +23,7 @@ def listele(
     kayitlar, toplam = bildirim_servisi.bildirimleri_listele(
         oturum, kimlik, sayfalama.atla, sayfalama.boyut
     )
-    return Sayfa(
-        veriler=kayitlar, sayfa=sayfalama.sayfa, boyut=sayfalama.boyut, toplam=toplam
-    )
+    return Sayfa(veriler=kayitlar, sayfa=sayfalama.sayfa, boyut=sayfalama.boyut, toplam=toplam)
 
 
 @yonlendirici.post("/{bildirim_id}/okundu", status_code=204, summary="Okundu isaretle")

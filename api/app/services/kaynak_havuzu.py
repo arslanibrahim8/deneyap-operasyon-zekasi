@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from app.domain.asistan import Aday, Dizin
 from app.models import Belge, Parca
 
+
 def veritabanindan_adaylar(
     oturum: Session, *, bugun: date, yalnizca_aktif: bool = True
 ) -> list[Aday]:
@@ -39,7 +40,7 @@ def veritabanindan_adaylar(
             belge_id=belge.id,
             belge_adi=belge.ad,
             surum=belge.surum,
-            baslik="",
+            baslik=parca.baslik,
             madde_no=parca.madde_no,
             sayfa=parca.sayfa,
             metin=parca.metin,

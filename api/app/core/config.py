@@ -37,9 +37,7 @@ class Ayarlar(BaseSettings):
     # Yerel dil modeli — ZORUNLU DEGIL. Bos birakilirsa urun kural motoruyla
     # eksiksiz calisir. Alan adlarinda "model_" oneki KULLANILMAZ: pydantic o
     # ad alanini kendine ayirmis (model_config, model_dump...) ve cakisir.
-    yerel_model_ucu: str = Field(
-        default="http://host.docker.internal:11434", alias="MODEL_UCU"
-    )
+    yerel_model_ucu: str = Field(default="http://host.docker.internal:11434", alias="MODEL_UCU")
     yerel_model_adi: str = Field(default="", alias="MODEL_ADI")
     gomme_ucu: str = Field(default="http://host.docker.internal:11434", alias="EMBEDDING_UCU")
     gomme_modeli_adi: str = Field(default="", alias="EMBEDDING_ADI")

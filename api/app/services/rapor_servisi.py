@@ -141,9 +141,7 @@ def _il_riskleri(oturum: Session, bugun: date, esik: int) -> list[IlRiski]:
             func.count(case((Gorev.durum == Durum.GECIKTI.value, 1))),
             func.count(case((RiskSkoru.skor >= esik, 1))),
             func.coalesce(
-                func.avg(
-                    case((Gorev.durum == Durum.GECIKTI.value, gecikme_gun))
-                ),
+                func.avg(case((Gorev.durum == Durum.GECIKTI.value, gecikme_gun))),
                 0,
             ),
         )
@@ -173,9 +171,7 @@ def _il_riskleri(oturum: Session, bugun: date, esik: int) -> list[IlRiski]:
 # ── Ozet raporu ──────────────────────────────────────────────────────────────
 def ozet(oturum: Session, *, bugun: date, en_fazla_il: int = 10) -> OzetRaporu:
     a = ayarlar()
-    sayimlar = dict(
-        oturum.execute(select(Gorev.durum, func.count()).group_by(Gorev.durum)).all()
-    )
+    sayimlar = dict(oturum.execute(select(Gorev.durum, func.count()).group_by(Gorev.durum)).all())
     dagilim = DurumDagilimi(
         bekliyor=int(sayimlar.get(Durum.BEKLIYOR.value, 0)),
         devam_ediyor=int(sayimlar.get(Durum.DEVAM_EDIYOR.value, 0)),
@@ -284,10 +280,7 @@ def denetim_izi(
     Bu tabloda silme ve guncelleme veritabani tetikleyicisiyle engellenir
     (kabul kriteri 4.2); rapor yalnizca okur.
     """
-    temel = (
-        select(GorevOlayi)
-        .join(Gorev, Gorev.id == GorevOlayi.gorev_id)
-    )
+    temel = select(GorevOlayi).join(Gorev, Gorev.id == GorevOlayi.gorev_id)
     if gorev_id is not None:
         temel = temel.where(GorevOlayi.gorev_id == gorev_id)
     if birim_id is not None:
@@ -326,9 +319,7 @@ def denetim_izi(
 
 
 # ── Icerik boslugu ───────────────────────────────────────────────────────────
-def icerik_boslugu(
-    oturum: Session, *, bugun: date, en_fazla: int = 15
-) -> IcerikBoslugRaporu:
+def icerik_boslugu(oturum: Session, *, bugun: date, en_fazla: int = 15) -> IcerikBoslugRaporu:
     """Kaynak havuzunun cevaplayamadigi terimler.
 
     Devredilen sorulardan, dizinin HIC gormedigi terimler cikarilir. Bilgi

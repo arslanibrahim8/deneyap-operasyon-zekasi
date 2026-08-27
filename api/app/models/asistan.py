@@ -44,7 +44,7 @@ class Yanit(Taban):
     guven: Mapped[float] = mapped_column(Float, nullable=False)
     durum: Mapped[str] = mapped_column(String(16), nullable=False)
 
-    atiflar: Mapped[list["Atif"]] = relationship(
+    atiflar: Mapped[list[Atif]] = relationship(
         back_populates="yanit", cascade="all, delete-orphan", lazy="selectin"
     )
 
@@ -62,7 +62,7 @@ class Atif(Taban):
     )
 
     yanit: Mapped[Yanit] = relationship(back_populates="atiflar")
-    parca: Mapped["object"] = relationship("Parca", lazy="joined")
+    parca: Mapped[object] = relationship("Parca", lazy="joined")
 
 
 class Devir(Taban):

@@ -62,13 +62,11 @@ class Gorev(Taban):
     # Dogrudan UPDATE edilmez; yalnizca app/domain/durum_makinesi.py uzerinden degisir.
     durum: Mapped[str] = mapped_column(String(16), nullable=False)
     kaynak: Mapped[str] = mapped_column(String(16), nullable=False)
-    olusturma_zamani: Mapped[datetime] = zaman_kolonu(
-        nullable=False, server_default=text("now()")
-    )
+    olusturma_zamani: Mapped[datetime] = zaman_kolonu(nullable=False, server_default=text("now()"))
 
-    sorumlu: Mapped["object"] = relationship("Kullanici", lazy="joined")
-    birim: Mapped["object"] = relationship("Birim", lazy="joined")
-    kriterler: Mapped[list["GorevKriteri"]] = relationship(
+    sorumlu: Mapped[object] = relationship("Kullanici", lazy="joined")
+    birim: Mapped[object] = relationship("Birim", lazy="joined")
+    kriterler: Mapped[list[GorevKriteri]] = relationship(
         back_populates="gorev", cascade="all, delete-orphan", lazy="selectin"
     )
 

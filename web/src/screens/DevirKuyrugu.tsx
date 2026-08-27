@@ -7,10 +7,11 @@
  *  Cevap yazıldığında soruyu SORANA bildirim düşer — devir bir kaybolma biçimi
  *  olmasın diye. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, MessageSquareWarning } from "lucide-react";
+import { CheckCircle2, Inbox, MessageSquareWarning } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "@/api/istemci";
+import { SayfaBasligi } from "@/components/SayfaBasligi";
 import type { Devir, Sayfa } from "@/api/tipler";
 import { Bos, Hata, Yukleniyor } from "@/components/Durumlar";
 import { Badge } from "@/components/ui/badge";
@@ -27,11 +28,11 @@ export default function DevirKuyrugu() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">Devir Kuyruğu</h1>
-        <p className="text-sm text-muted-foreground">
-          Asistanın <strong>kaynakla doğrulayamadığı</strong> sorular. Uydurma cevap üretilmedi;
-          soru buraya düştü.
-        </p>
+        <SayfaBasligi
+          ikon={Inbox}
+          baslik="Devir Kuyruğu"
+          aciklama="Asistanın kaynakla doğrulayamadığı sorular. Uydurma cevap üretilmedi; soru buraya düştü. Cevapladığınızda soruyu sorana bildirim gider."
+        />
       </div>
 
       <div className="flex gap-2">
@@ -80,7 +81,7 @@ function DevirKarti({ devir }: { devir: Devir }) {
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex flex-wrap items-start gap-2 text-base">
-          <MessageSquareWarning className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <MessageSquareWarning className="mt-0.5 h-4 w-4 shrink-0 text-uyari" />
           <span className="min-w-0 flex-1">{devir.soru_metni}</span>
           {devir.cevap ? (
             <Badge variant="basari">Cevaplandı</Badge>
@@ -99,7 +100,7 @@ function DevirKarti({ devir }: { devir: Devir }) {
       <CardContent>
         {devir.cevap ? (
           <div className="flex items-start gap-2">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-basari" />
             <div>
               <p className="text-sm">{devir.cevap}</p>
               {devir.sss_adayi_mi && (

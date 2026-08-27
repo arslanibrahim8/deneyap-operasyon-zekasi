@@ -16,27 +16,56 @@ from app.domain.enums import YanitDurumu
 ESIK = 0.45
 
 
-def _aday(pid: int, metin: str, *, belge: str = "Kılavuz", surum: str = "1.0",
-          madde: str | None = None, sayfa: int = 1) -> Aday:
+def _aday(
+    pid: int,
+    metin: str,
+    *,
+    belge: str = "Kılavuz",
+    surum: str = "1.0",
+    madde: str | None = None,
+    sayfa: int = 1,
+) -> Aday:
     return Aday(
-        parca_id=pid, belge_id=1, belge_adi=belge, surum=surum,
-        baslik="BÖLÜM 1", madde_no=madde, sayfa=sayfa, metin=metin,
+        parca_id=pid,
+        belge_id=1,
+        belge_adi=belge,
+        surum=surum,
+        baslik="BÖLÜM 1",
+        madde_no=madde,
+        sayfa=sayfa,
+        metin=metin,
     )
 
 
 @pytest.fixture
 def dizin() -> Dizin:
-    return Dizin([
-        _aday(1, "Madde 3: Öğrenci Devamsızlık Takibi Öğrencilerin toplam modül "
-                 "süresinin %20'sinden fazlasına devamsızlık yapması durumunda ilişiği "
-                 "kesilir.", madde="Madde 3", sayfa=2),
-        _aday(2, "Madde 4.2: Eğitmen Yoklama Girişi Eğitmenler ders yoklama formlarını "
-                 "ilgili haftayı takip eden ilk iş günü saat 17:00'ye kadar sisteme "
-                 "girmek zorundadır.", madde="Madde 4.2", sayfa=3),
-        _aday(3, "Madde 5: Malzeme ve Kit Sayımı Eksik veya hasarlı malzeme tutanağı "
-                 "en geç 48 saat içinde genel merkeze iletilmelidir.", madde="Madde 5",
-                 sayfa=3),
-    ])
+    return Dizin(
+        [
+            _aday(
+                1,
+                "Madde 3: Öğrenci Devamsızlık Takibi Öğrencilerin toplam modül "
+                "süresinin %20'sinden fazlasına devamsızlık yapması durumunda ilişiği "
+                "kesilir.",
+                madde="Madde 3",
+                sayfa=2,
+            ),
+            _aday(
+                2,
+                "Madde 4.2: Eğitmen Yoklama Girişi Eğitmenler ders yoklama formlarını "
+                "ilgili haftayı takip eden ilk iş günü saat 17:00'ye kadar sisteme "
+                "girmek zorundadır.",
+                madde="Madde 4.2",
+                sayfa=3,
+            ),
+            _aday(
+                3,
+                "Madde 5: Malzeme ve Kit Sayımı Eksik veya hasarlı malzeme tutanağı "
+                "en geç 48 saat içinde genel merkeze iletilmelidir.",
+                madde="Madde 5",
+                sayfa=3,
+            ),
+        ]
+    )
 
 
 # ── Turkce metin isleme ──────────────────────────────────────────────────────
@@ -131,12 +160,22 @@ def test_dagarcik_disi_terim_guveni_dusurur(dizin: Dizin) -> None:
 
 
 def test_ayni_belgenin_iki_surumu_celiski_uretir() -> None:
-    eski = _aday(1, "Madde 3: Öğrenci Devamsızlık Takibi Öğrencilerin modül süresinin "
-                    "%25'inden fazlasına devamsızlık yapması durumunda ilişiği kesilir.",
-                 belge="Yönerge", surum="1.0", madde="Madde 3")
-    yeni = _aday(2, "Madde 3: Öğrenci Devamsızlık Takibi Öğrencilerin modül süresinin "
-                    "%20'sinden fazlasına devamsızlık yapması durumunda ilişiği kesilir.",
-                 belge="Yönerge", surum="2.0", madde="Madde 3")
+    eski = _aday(
+        1,
+        "Madde 3: Öğrenci Devamsızlık Takibi Öğrencilerin modül süresinin "
+        "%25'inden fazlasına devamsızlık yapması durumunda ilişiği kesilir.",
+        belge="Yönerge",
+        surum="1.0",
+        madde="Madde 3",
+    )
+    yeni = _aday(
+        2,
+        "Madde 3: Öğrenci Devamsızlık Takibi Öğrencilerin modül süresinin "
+        "%20'sinden fazlasına devamsızlık yapması durumunda ilişiği kesilir.",
+        belge="Yönerge",
+        surum="2.0",
+        madde="Madde 3",
+    )
 
     celiskiler = celiskileri_bul([eski, yeni])
 

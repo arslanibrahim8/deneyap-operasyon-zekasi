@@ -100,5 +100,3 @@ def dosyadan_adaylar(*, yalnizca_aktif: bool = True) -> list[Aday]:
                 )
             )
     return adaylar
-
-

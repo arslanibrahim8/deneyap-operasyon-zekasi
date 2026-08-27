@@ -128,5 +128,7 @@ def test_gecersiz_gecis_aciklama_hatasindan_once_bildirilir():
 
 def test_aciklama_hatasi_kriter_hatasindan_once_bildirilir():
     with pytest.raises(GecisHatasi) as h:
-        gecis_dogrula(istek(Durum.DEVAM_EDIYOR, Durum.TAMAMLANDI, aciklama=None, kriterler_tamam=False))
+        gecis_dogrula(
+            istek(Durum.DEVAM_EDIYOR, Durum.TAMAMLANDI, aciklama=None, kriterler_tamam=False)
+        )
     assert h.value.kod == "dogrulama_hatasi"

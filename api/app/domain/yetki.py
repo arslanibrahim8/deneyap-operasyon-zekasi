@@ -58,6 +58,9 @@ ERISIM: dict[str, frozenset[Rol]] = {
     "PATCH /gorevler/{id}/kriterler/{kid}": frozenset({IS, KO}),
     "POST /gorevler/sablondan": frozenset({MO}),
     "GET /gorevler/{id}/risk": frozenset({MO, KO, YY}),
+    # Karari KO ve MO verir. YY okur ama karar vermez: denetleyen ile karar
+    # veren ayni kisi degildir. IS zaten skoru gormuyor.
+    "POST /gorevler/{id}/risk/karar": frozenset({MO, KO}),
     "GET /sablonlar": frozenset({MO, KO}),
     # Gorev olusturma ve belge yukleme formlarinin baglam_id kaynagi.
     # IS gorev olusturmaz; gordugu gorevin baglami govdede zaten geliyor.

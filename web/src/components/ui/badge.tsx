@@ -2,19 +2,22 @@ import { type VariantProps, cva } from "class-variance-authority";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
 
+/** Rozet renkleri DURUM tasir, sus degil.
+ *  Koyu temada sabit `bg-amber-100` okunmuyordu; hepsi degiskene bagli
+ *  yari saydam dolgu + kendi renginde kenarlik oldu. */
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors",
+  "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium leading-5 transition-colors",
   {
     variants: {
       variant: {
         default: "border-transparent bg-primary text-primary-foreground",
         secondary: "border-transparent bg-secondary text-secondary-foreground",
-        destructive: "border-transparent bg-destructive text-destructive-foreground",
-        outline: "text-foreground",
-        uyari: "border-transparent bg-amber-100 text-amber-900",
-        basari: "border-transparent bg-emerald-100 text-emerald-900",
-        bilgi: "border-transparent bg-sky-100 text-sky-900",
-        notr: "border-transparent bg-slate-100 text-slate-700",
+        destructive: "border-destructive/25 bg-destructive/12 text-destructive",
+        outline: "border-border text-muted-foreground",
+        uyari: "border-uyari/25 bg-uyari/12 text-uyari",
+        basari: "border-basari/25 bg-basari/12 text-basari",
+        bilgi: "border-bilgi/25 bg-bilgi/12 text-bilgi",
+        notr: "border-border bg-muted text-muted-foreground",
       },
     },
     defaultVariants: { variant: "default" },
@@ -23,9 +26,17 @@ const badgeVariants = cva(
 
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {}
+    VariantProps<typeof badgeVariants> {
+  /** Metnin solunda kucuk bir durum noktasi gosterir. */
+  nokta?: boolean;
+}
 
-export function Badge({ className, variant, ...props }: BadgeProps) {
-  return <div className={cn(badgeVariants({ variant }), className)} {...props} />;
+export function Badge({ className, variant, nokta, children, ...props }: BadgeProps) {
+  return (
+    <div className={cn(badgeVariants({ variant }), className)} {...props}>
+      {nokta && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />}
+      {children}
+    </div>
+  );
 }
 export { badgeVariants };

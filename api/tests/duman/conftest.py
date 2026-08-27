@@ -11,6 +11,8 @@ import os
 import httpx
 import pytest
 
+from app.services.seed import il_epostasi
+
 TABAN = os.getenv("DUMAN_TABAN", "http://localhost:8000/api/v1")
 
 HESAPLAR = {
@@ -63,20 +65,24 @@ def bilgi(istemci: httpx.Client) -> dict:
 @pytest.fixture(scope="session")
 def il_ankara(istemci: httpx.Client, merkez: dict) -> dict:
     """Ankara il sorumlusu."""
-    y = istemci.get(
-        "/gorevler", params={"il": "Ankara", "boyut": 1}, headers=basliklar(merkez)
-    )
+    y = istemci.get("/gorevler", params={"il": "Ankara", "boyut": 1}, headers=basliklar(merkez))
     assert y.status_code == 200, y.text
     sorumlu_id = y.json()["veriler"][0]["sorumlu_id"]
-    birim_id = y.json()["veriler"][0]["birim_id"]
-    return _giris(istemci, f"il{birim_id}@deneyap.test") | {"sorumlu_id": sorumlu_id}
+    return _giris(istemci, il_epostasi("Ankara")) | {"sorumlu_id": sorumlu_id}
 
 
 @pytest.fixture(scope="session")
 def il_izmir(istemci: httpx.Client, merkez: dict) -> dict:
-    y = istemci.get("/gorevler", params={"il": "İzmir", "boyut": 1}, headers=basliklar(merkez))
-    birim_id = y.json()["veriler"][0]["birim_id"]
-    return _giris(istemci, f"il{birim_id}@deneyap.test")
+    return _giris(istemci, il_epostasi("İzmir"))
+
+
+@pytest.fixture(scope="session")
+def baglam_id(istemci: httpx.Client, merkez: dict) -> int:
+    """Gecerli baglam id'si. Sabit 1 yazmak her `make seed` sonrasi kiriliyordu:
+    baglam satirlari silinip yeniden yazildigi icin dizi ilerliyor."""
+    y = istemci.get("/baglamlar", headers=basliklar(merkez))
+    assert y.status_code == 200, y.text
+    return y.json()["veriler"][0]["id"]
 
 
 def basliklar(oturum: dict) -> dict[str, str]:

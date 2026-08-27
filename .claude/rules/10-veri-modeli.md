@@ -41,12 +41,23 @@ bildirim(id, kullanici_id, gorev_id, tip, metin, okundu, zaman)
 
 ```
 belge(id, ad, baglam_id, surum, gecerli_baslangic, gecerli_bitis, aktif)
-parca(id, belge_id, metin, madde_no, sayfa, embedding)
+parca(id, belge_id, metin, baslik, madde_no, sayfa, embedding)
 soru(id, gorev_id, kullanici_id, metin, zaman)
 yanit(id, soru_id, metin, guven, durum[yanitlandi|devredildi])
 atif(yanit_id, parca_id)
 devir(id, soru_id, atanan_id, cevap, sss_adayi_mi)
 ```
+
+> **`parca.baslik` Kapı 1'den sonra eklendi.** Bölümleme `BÖLÜM 3: KANIT VE BELGELEME`
+> gibi başlıkları zaten çıkarıyordu ama saklayacak kolon yoktu; `kaynak_havuzu` boş string
+> geçiyordu. Dizin başlığı metinle birlikte indekslemek üzere yazılmıştı, dolayısıyla
+> **ölçüm koşumu (dosyadan okur) ile canlı sistem (DB'den okur) farklı metni indeksliyordu.**
+> Başlıkta geçen konular ("BAŞVURU", "DEĞERLENDİRME") hiç aranamıyordu.
+> Migration: `d755e4e8d839`.
+
+> **`gorev_olayi.tip` değerlerine `risk_karari` eklendi.** CLAUDE.md risk skorunu
+> "öneri" sayıyor ve "nihai karar koordinatörde, kararı loglanır" diyor; kararın
+> yazılacağı yer denetim izidir. Migration: `1af80ef8e782`.
 
 ## İlişkiler
 

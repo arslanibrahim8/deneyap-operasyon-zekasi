@@ -7,10 +7,12 @@
  *  Her taslak önceliğinin ve termininin gerekçesini yanında taşır: merkez
  *  operasyon neyi neden düzelttiğini bilmeden düzeltemez. */
 import { useMutation } from "@tanstack/react-query";
-import { CheckCircle2, FileWarning, Sparkles } from "lucide-react";
+import { CheckCircle2, FileStack, FileWarning, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useBaglamlar, varsayilanBaglam } from "@/api/baglam";
 import { api } from "@/api/istemci";
+import { SayfaBasligi } from "@/components/SayfaBasligi";
 import type { GorevOzeti, GorevTaslagi, Oncelik, Sayfa, TaslakYaniti } from "@/api/tipler";
 import { Hata } from "@/components/Durumlar";
 import { Badge } from "@/components/ui/badge";
@@ -32,8 +34,12 @@ export default function GenelgedenUretim() {
   const [taslaklar, setTaslaklar] = useState<GorevTaslagi[] | null>(null);
   const [secili, setSecili] = useState<Set<number>>(new Set());
 
+  // baglam_id sunucudan okunur; sabit 1 her seed sonrasi kiriliyordu.
+  const baglamlar = useBaglamlar();
+  const baglamId = varsayilanBaglam(baglamlar.data?.veriler);
+
   const uret = useMutation({
-    mutationFn: () => api.post<TaslakYaniti>("/taslaklar/genelgeden", { metin, baglam_id: 1 }),
+    mutationFn: () => api.post<TaslakYaniti>("/taslaklar/genelgeden", { metin, baglam_id: baglamId }),
     onSuccess: (y) => {
       setTaslaklar(y.taslaklar);
       setSecili(new Set(y.taslaklar.map((_, i) => i)));
@@ -43,7 +49,7 @@ export default function GenelgedenUretim() {
   const kaydet = useMutation({
     mutationFn: () =>
       api.post<Sayfa<GorevOzeti>>("/gorevler/toplu", {
-        baglam_id: 1,
+        baglam_id: baglamId,
         taslaklar: (taslaklar ?? []).filter((_, i) => secili.has(i)),
       }),
     onSuccess: () => gezin("/pano"),
@@ -60,11 +66,11 @@ export default function GenelgedenUretim() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">Genelgeden Görev Üretimi</h1>
-        <p className="text-sm text-muted-foreground">
-          Üretilen taslaklar <strong>kaydedilmez.</strong> Aşağıda düzeltir, seçer ve onaylarsınız;
-          veritabanına ancak ondan sonra yazılır.
-        </p>
+        <SayfaBasligi
+          ikon={FileStack}
+          baslik="Genelgeden Görev Üretimi"
+          aciklama="Üretilen taslaklar kaydedilmez. Aşağıda düzeltir, seçer ve onaylarsınız; veritabanına ancak ondan sonra yazılır. İnsan onay kapısı tam burasıdır."
+        />
       </div>
 
       <Card>
@@ -80,7 +86,7 @@ export default function GenelgedenUretim() {
           />
           {uret.isError && <Hata hata={uret.error} />}
           <div className="flex items-center gap-3">
-            <Button disabled={metin.trim().length < 20 || uret.isPending} onClick={() => uret.mutate()}>
+            <Button disabled={metin.trim().length < 20 || !baglamId || uret.isPending} onClick={() => uret.mutate()}>
               <Sparkles className="mr-1.5 h-3.5 w-3.5" />
               {uret.isPending ? "Okunuyor…" : "Taslak üret"}
             </Button>
@@ -185,7 +191,7 @@ export default function GenelgedenUretim() {
 
             {taslaklar.length > 0 && (
               <div className="flex flex-wrap items-center gap-3 border-t pt-3">
-                <Button disabled={seciliSayisi === 0 || kaydet.isPending} onClick={() => kaydet.mutate()}>
+                <Button disabled={seciliSayisi === 0 || !baglamId || kaydet.isPending} onClick={() => kaydet.mutate()}>
                   <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
                   {kaydet.isPending ? "Kaydediliyor…" : `${seciliSayisi} taslağı onayla ve kaydet`}
                 </Button>

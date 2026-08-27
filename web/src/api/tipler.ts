@@ -256,3 +256,10 @@ export interface IcerikBoslugRaporu {
   bosluklar: { terim: string; kez: number; ornek_soru: string }[];
   celiskiler: Celiski[];
 }
+
+export interface Baglam {
+  id: number;
+  tur: "program" | "yarisma";
+  ad: string;
+  donem: string;
+}

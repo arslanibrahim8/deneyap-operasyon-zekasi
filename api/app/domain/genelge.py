@@ -23,17 +23,30 @@ from datetime import date, timedelta
 from app.domain.enums import Oncelik
 
 AYLAR = {
-    "ocak": 1, "şubat": 2, "subat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "mayis": 5,
-    "haziran": 6, "temmuz": 7, "ağustos": 8, "agustos": 8, "eylül": 9, "eylul": 9,
-    "ekim": 10, "kasım": 11, "kasim": 11, "aralık": 12, "aralik": 12,
+    "ocak": 1,
+    "şubat": 2,
+    "subat": 2,
+    "mart": 3,
+    "nisan": 4,
+    "mayıs": 5,
+    "mayis": 5,
+    "haziran": 6,
+    "temmuz": 7,
+    "ağustos": 8,
+    "agustos": 8,
+    "eylül": 9,
+    "eylul": 9,
+    "ekim": 10,
+    "kasım": 11,
+    "kasim": 11,
+    "aralık": 12,
+    "aralik": 12,
 }
 
 _ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 _NOKTALI = re.compile(r"\b(\d{1,2})[./](\d{1,2})[./](\d{4})\b")
 _UZUN = re.compile(
-    r"\b(\d{1,2})\s+("
-    + "|".join(sorted(AYLAR, key=len, reverse=True))
-    + r")(?:\s+(\d{4}))?\b",
+    r"\b(\d{1,2})\s+(" + "|".join(sorted(AYLAR, key=len, reverse=True)) + r")(?:\s+(\d{4}))?\b",
     re.IGNORECASE,
 )
 

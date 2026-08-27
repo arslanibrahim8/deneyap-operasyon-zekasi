@@ -20,9 +20,7 @@ from app.services.kaynak_havuzu import veritabanindan_adaylar
 
 
 def _yanit(oturum: Session, belge: Belge) -> BelgeYaniti:
-    sayi = oturum.scalar(
-        select(func.count()).select_from(Parca).where(Parca.belge_id == belge.id)
-    )
+    sayi = oturum.scalar(select(func.count()).select_from(Parca).where(Parca.belge_id == belge.id))
     return BelgeYaniti(
         id=belge.id,
         ad=belge.ad,
@@ -61,9 +59,7 @@ def belge_yukle(oturum: Session, girdi: BelgeYukleme) -> BelgeYaniti:
     Ayni addaki onceki AKTIF surum otomatik pasife alinir: iki surum ayni anda
     yururlukte olamaz, yoksa asistan hangisinden cevap verdigini savunamaz.
     """
-    onceki = list(
-        oturum.scalars(select(Belge).where(Belge.ad == girdi.ad, Belge.aktif.is_(True)))
-    )
+    onceki = list(oturum.scalars(select(Belge).where(Belge.ad == girdi.ad, Belge.aktif.is_(True))))
     for eski in onceki:
         eski.aktif = False
         if eski.gecerli_bitis is None:
@@ -85,6 +81,7 @@ def belge_yukle(oturum: Session, girdi: BelgeYukleme) -> BelgeYaniti:
             Parca(
                 belge_id=belge.id,
                 metin=parca.metin,
+                baslik=parca.baslik,
                 madde_no=parca.madde_no,
                 sayfa=parca.sayfa,
                 embedding=None,  # gomme ureten model ortami baglaninca doldurulur

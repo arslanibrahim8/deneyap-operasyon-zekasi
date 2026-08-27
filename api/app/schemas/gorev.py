@@ -6,7 +6,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, Field
 
-from app.domain.enums import Durum, Kaynak, OlayTipi, Oncelik
+from app.domain.enums import Durum, Kaynak, OlayTipi, Oncelik, RiskKarari
 
 
 class KriterGirdisi(BaseModel):
@@ -107,6 +107,17 @@ class RiskYaniti(BaseModel):
     # Kara kutu skor kabul edilmez: okunabilir cumle (kriter 6.4)
     gerekce_metni: str
     hesap_zamani: datetime | None
+
+
+class RiskKarariIstegi(BaseModel):
+    """Koordinatorun skora verdigi yanit. Gerekce ZORUNLU.
+
+    Skoru gerekcesiz uretmiyoruz; skora gerekcesiz karar da verilmez. Denetim
+    izinde "sistem sunu onerdi, insan sunu dedi, cunku..." okunabilmeli.
+    """
+
+    karar: RiskKarari
+    gerekce: str = Field(min_length=3)
 
 
 class SablonYaniti(BaseModel):

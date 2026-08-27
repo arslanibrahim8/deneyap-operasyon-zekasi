@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, Query
 from app.api.deps import Oturum, SayfalamaBagi, yetki
 from app.domain.enums import Durum, Oncelik
 from app.domain.yetki import Kimlik
+from app.models import Kullanici
 from app.schemas.gorev import (
     DurumGecisiIstegi,
     GorevDetayi,
@@ -23,6 +24,7 @@ from app.schemas.gorev import (
     KriterGuncelleme,
     KriterYaniti,
     OlayYaniti,
+    RiskKarariIstegi,
     RiskYaniti,
     SablondanGorev,
 )
@@ -45,7 +47,9 @@ def listele(
     riskli: Annotated[bool | None, Query()] = None,
     termin_baslangic: Annotated[date | None, Query()] = None,
     termin_bitis: Annotated[date | None, Query()] = None,
-    sirala: Annotated[str, Query(pattern="^(risk_desc|termin_asc|termin_desc|oncelik_desc|olusturma_desc)$")] = gorev_servisi.VARSAYILAN_SIRALAMA,
+    sirala: Annotated[
+        str, Query(pattern="^(risk_desc|termin_asc|termin_desc|oncelik_desc|olusturma_desc)$")
+    ] = gorev_servisi.VARSAYILAN_SIRALAMA,
     kimlik: Kimlik = Depends(yetki("GET /gorevler")),
 ) -> Sayfa[GorevOzeti]:
     """Kapsam filtresi SUNUCUDA uygulanir. birim_id bir daraltmadir, genisletme degil.
@@ -138,7 +142,9 @@ def durum_degistir(
     return sunum.gorev_detayi(oturum, gorev, date.today())
 
 
-@yonlendirici.get("/{gorev_id}/olaylar", response_model=Sayfa[OlayYaniti], summary="Zaman cizelgesi")
+@yonlendirici.get(
+    "/{gorev_id}/olaylar", response_model=Sayfa[OlayYaniti], summary="Zaman cizelgesi"
+)
 def olaylar(
     gorev_id: int,
     oturum: Oturum,
@@ -193,4 +199,36 @@ def risk(
         skor=sonuc.skor,
         gerekce_metni=sonuc.gerekce_metni,
         hesap_zamani=None,
+    )
+
+
+@yonlendirici.post(
+    "/{gorev_id}/risk/karar",
+    response_model=OlayYaniti,
+    status_code=201,
+    summary="Risk onerisine karar ver",
+)
+def risk_karari(
+    gorev_id: int,
+    istek: RiskKarariIstegi,
+    oturum: Oturum,
+    kimlik: Kimlik = Depends(yetki("POST /gorevler/{id}/risk/karar")),
+) -> OlayYaniti:
+    """Skor bir ONERIDIR; nihai karar koordinatorundur ve BURADA loglanir.
+
+    Denetim izine `tip='risk_karari'` bir satir yazar. Gorev durumuna dokunmaz:
+    durum yalnizca durum makinesinden gecer. Modelin onerdigi ile insanin
+    yaptigi boylece ayri ayri okunabilir.
+    """
+    gorev = gorev_servisi.gorev_getir(oturum, kimlik, gorev_id)
+    olay = risk_servisi.risk_karari_kaydet(oturum, kimlik, gorev, istek.karar, istek.gerekce)
+    return OlayYaniti(
+        id=olay.id,
+        tip=olay.tip,
+        eski_durum=None,
+        yeni_durum=None,
+        aciklama=olay.aciklama,
+        aktor_id=olay.aktor_id,
+        aktor_ad=oturum.get(Kullanici, olay.aktor_id).ad,
+        zaman=olay.zaman,
     )

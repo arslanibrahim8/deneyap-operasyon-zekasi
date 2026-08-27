@@ -8,7 +8,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { ClipboardList } from "lucide-react";
 import { api } from "@/api/istemci";
+import { SayfaBasligi } from "@/components/SayfaBasligi";
 import type { DenetimSatiri, OzetRaporu, Sayfa } from "@/api/tipler";
 import { Bos, Hata, Yukleniyor } from "@/components/Durumlar";
 import { DurumRozeti } from "@/components/Rozetler";
@@ -25,11 +27,11 @@ export default function Raporlar() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">Raporlar</h1>
-        <p className="text-sm text-muted-foreground">
-          Her sayı görev tablosundan sayılır. Denetim izi append-only bir tablodan okunur;
-          silinemez ve düzeltilemez.
-        </p>
+        <SayfaBasligi
+          ikon={ClipboardList}
+          baslik="Raporlar"
+          aciklama="Her sayı görev tablosundan sayılır; tahmin yok. Denetim izi append-only bir tablodan okunur — silinemez ve düzeltilemez."
+        />
       </div>
 
       <div className="flex gap-2">
@@ -85,9 +87,9 @@ function Ozet() {
             <CardTitle className="text-base">Durum dağılımı</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2.5">
-            <Cubuk ad="Bekliyor" deger={d.durum_dagilimi.bekliyor} toplam={d.toplam_gorev} renk="bg-slate-400" />
-            <Cubuk ad="Devam Ediyor" deger={d.durum_dagilimi.devam_ediyor} toplam={d.toplam_gorev} renk="bg-sky-500" />
-            <Cubuk ad="Tamamlandı" deger={d.durum_dagilimi.tamamlandi} toplam={d.toplam_gorev} renk="bg-emerald-500" />
+            <Cubuk ad="Bekliyor" deger={d.durum_dagilimi.bekliyor} toplam={d.toplam_gorev} renk="bg-muted-foreground" />
+            <Cubuk ad="Devam Ediyor" deger={d.durum_dagilimi.devam_ediyor} toplam={d.toplam_gorev} renk="bg-bilgi" />
+            <Cubuk ad="Tamamlandı" deger={d.durum_dagilimi.tamamlandi} toplam={d.toplam_gorev} renk="bg-basari" />
             <Cubuk ad="Gecikti" deger={d.durum_dagilimi.gecikti} toplam={d.toplam_gorev} renk="bg-destructive" />
           </CardContent>
         </Card>
@@ -244,7 +246,7 @@ function Metrik({
             vurgu === "destructive"
               ? "text-2xl font-semibold text-destructive"
               : vurgu === "uyari"
-                ? "text-2xl font-semibold text-amber-600"
+                ? "text-2xl font-semibold text-uyari"
                 : "text-2xl font-semibold"
           }
         >

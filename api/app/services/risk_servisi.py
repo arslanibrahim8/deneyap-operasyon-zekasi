@@ -12,9 +12,11 @@ from sqlalchemy import Date, cast, delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import ayarlar
-from app.domain.enums import Durum, Oncelik
+from app.core.maskeleme import maskele
+from app.domain.enums import Durum, OlayTipi, Oncelik, RiskKarari
 from app.domain.risk.kurallar import RiskGirdisi
 from app.domain.risk.motor import RiskSonucu, skor_hesapla
+from app.domain.yetki import Kimlik
 from app.models import Gorev, GorevOlayi, RiskSkoru
 
 
@@ -110,12 +112,38 @@ def bayat_skorlari_temizle(oturum: Session) -> int:
 def tum_riskleri_yenile(oturum: Session, bugun: date) -> int:
     """Zamanlanmis is icin. Yalnizca acik gorevleri skorlar."""
     bayat_skorlari_temizle(oturum)
-    gorevler = list(
-        oturum.scalars(
-            select(Gorev).where(Gorev.durum.in_(ACIK_DURUMLAR))
-        ).unique()
-    )
+    gorevler = list(oturum.scalars(select(Gorev).where(Gorev.durum.in_(ACIK_DURUMLAR))).unique())
     for gorev in gorevler:
         riski_kaydet(oturum, gorev, bugun)
     oturum.commit()
     return len(gorevler)
+
+
+def risk_karari_kaydet(
+    oturum: Session,
+    kimlik: Kimlik,
+    gorev: Gorev,
+    karar: RiskKarari,
+    gerekce: str,
+) -> GorevOlayi:
+    """Koordinatorun skora verdigi karari denetim izine yazar.
+
+    Skor bir ONERIDIR; bu fonksiyon onerinin ne yapildigini kaydeder. Model
+    onerisiyle insan karari boylece ayirt edilebilir: aktor_id dolu oldugu icin
+    satir "Sistem" degil, karari veren kisidir.
+
+    gorev.durum'a DOKUNMAZ. Durum yalnizca durum makinesinden gecer.
+    """
+    skor = oturum.get(RiskSkoru, gorev.id)
+    olay = GorevOlayi(
+        gorev_id=gorev.id,
+        tip=OlayTipi.RISK_KARARI.value,
+        aciklama=(
+            f"Risk skoru {skor.skor if skor else 0} önerisi için karar: "
+            f"{karar.value}. Gerekçe: {maskele(gerekce)}"
+        ),
+        aktor_id=kimlik.kullanici_id,
+    )
+    oturum.add(olay)
+    oturum.commit()
+    return olay

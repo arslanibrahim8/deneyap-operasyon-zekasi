@@ -63,9 +63,7 @@ def test_gecikti_gecisini_SISTEM_yazdi(tarama: dict):
         assert "otomatik" in (olay.aciklama or "").lower()
 
 
-def test_olay_gunlugunde_sistem_olarak_gorunur(
-    istemci: httpx.Client, merkez: dict, tarama: dict
-):
+def test_olay_gunlugunde_sistem_olarak_gorunur(istemci: httpx.Client, merkez: dict, tarama: dict):
     olaylar = istemci.get(
         f"/gorevler/{tarama['gecikecek_id']}/olaylar", headers=basliklar(merkez)
     ).json()["veriler"]
@@ -75,17 +73,15 @@ def test_olay_gunlugunde_sistem_olarak_gorunur(
 
 # ── 6.2 · Yaklaşan termin işaretlenir ─────────────────────────────────────
 def test_yaklasan_termin_isaretlenir(istemci: httpx.Client, merkez: dict, tarama: dict):
-    g = istemci.get(
-        f"/gorevler/{tarama['yaklasan_id']}", headers=basliklar(merkez)
-    ).json()
+    g = istemci.get(f"/gorevler/{tarama['yaklasan_id']}", headers=basliklar(merkez)).json()
     assert g["gun_farki"] == 3
     assert g["yaklasan_termin"] is True
 
 
 def test_uzak_terminli_gorev_isaretlenmez(istemci: httpx.Client, merkez: dict):
-    liste = istemci.get(
-        "/gorevler", params={"boyut": 100}, headers=basliklar(merkez)
-    ).json()["veriler"]
+    liste = istemci.get("/gorevler", params={"boyut": 100}, headers=basliklar(merkez)).json()[
+        "veriler"
+    ]
     uzaklar = [g for g in liste if g["gun_farki"] > 5 and g["durum"] != "tamamlandi"]
     assert all(not g["yaklasan_termin"] for g in uzaklar)
 
@@ -116,22 +112,16 @@ def test_bildirim_kuyrugu_kisisel(istemci: httpx.Client, tarama: dict):
 def test_tarama_idempotent_bildirim_cogaltmaz(tarama: dict):
     """Tarama 15 dakikada bir koşuyor; kuyruk şişmemeli."""
     with OturumUret() as oturum:
-        once = oturum.scalar(
-            select(Bildirim).where(Bildirim.gorev_id == tarama["gecikecek_id"])
-        )
+        once = oturum.scalar(select(Bildirim).where(Bildirim.gorev_id == tarama["gecikecek_id"]))
         sayi_once = len(
             list(
-                oturum.scalars(
-                    select(Bildirim).where(Bildirim.gorev_id == tarama["gecikecek_id"])
-                )
+                oturum.scalars(select(Bildirim).where(Bildirim.gorev_id == tarama["gecikecek_id"]))
             )
         )
         tarama_calistir(oturum)
         sayi_sonra = len(
             list(
-                oturum.scalars(
-                    select(Bildirim).where(Bildirim.gorev_id == tarama["gecikecek_id"])
-                )
+                oturum.scalars(select(Bildirim).where(Bildirim.gorev_id == tarama["gecikecek_id"]))
             )
         )
     assert once is not None

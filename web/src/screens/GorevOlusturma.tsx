@@ -1,11 +1,13 @@
 /** Görev oluşturma — madde 3. Tek formda: başlık, açıklama, sorumlu, il, öncelik, termin.
  *  Bir görev birden çok ile aynı anda atanabilir (81 il senaryosu). */
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Check, LayoutTemplate } from "lucide-react";
+import { Check, LayoutTemplate, PlusCircle } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useBaglamlar, varsayilanBaglam } from "@/api/baglam";
 import { IstekHatasi, api } from "@/api/istemci";
 import type { GorevOzeti, Oncelik, Sablon, Sayfa } from "@/api/tipler";
+import { SayfaBasligi } from "@/components/SayfaBasligi";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Textarea } from "@/components/ui/input";
@@ -34,6 +36,10 @@ export default function GorevOlusturma() {
   const [kriterler, setKriterler] = useState([{ metin: "", zorunlu: true }]);
   const [hata, setHata] = useState<IstekHatasi | null>(null);
 
+  // baglam_id sunucudan okunur; sabit 1 her seed sonrasi kiriliyordu.
+  const baglamlar = useBaglamlar();
+  const baglamId = varsayilanBaglam(baglamlar.data?.veriler);
+
   // Sablon YONETIM ekrani yok; uc hazir sablon veritabanindan gelir (kriter 3.3).
   const sablonlar = useQuery({
     queryKey: ["sablonlar"],
@@ -57,7 +63,7 @@ export default function GorevOlusturma() {
       api.post<Sayfa<GorevOzeti>>("/gorevler", {
         baslik,
         aciklama,
-        baglam_id: 1,
+        baglam_id: baglamId,
         oncelik,
         termin,
         iller,
@@ -73,10 +79,11 @@ export default function GorevOlusturma() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="mb-1 text-xl font-semibold tracking-tight">Görev oluştur</h1>
-      <p className="mb-5 text-sm text-muted-foreground">
-        Seçtiğiniz her il için ayrı bir görev satırı üretilir; durum ve termin il bazında bağımsız işler.
-      </p>
+      <SayfaBasligi
+        ikon={PlusCircle}
+        baslik="Görev oluştur"
+        aciklama="Seçtiğiniz her il için ayrı bir görev satırı üretilir; durum, termin ve risk skoru il bazında bağımsız işler."
+      />
 
       {(sablonlar.data?.veriler.length ?? 0) > 0 && (
         <Card className="mb-4">
@@ -182,7 +189,7 @@ export default function GorevOlusturma() {
           )}
 
           <div className="flex items-center gap-3 border-t pt-4">
-            <Button disabled={!baslik.trim() || iller.length === 0 || olustur.isPending}
+            <Button disabled={!baslik.trim() || iller.length === 0 || !baglamId || olustur.isPending}
               onClick={() => { setHata(null); olustur.mutate(); }}>
               {olustur.isPending ? "Oluşturuluyor…" : `${iller.length} il için görev oluştur`}
             </Button>

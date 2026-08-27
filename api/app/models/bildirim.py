@@ -27,7 +27,9 @@ class Bildirim(Taban):
         ForeignKey("kullanici.id", ondelete="CASCADE"), nullable=False
     )
     # Tiklaninca gidilecek gorev
-    gorev_id: Mapped[int] = mapped_column(ForeignKey("gorev.id", ondelete="CASCADE"), nullable=False)
+    gorev_id: Mapped[int] = mapped_column(
+        ForeignKey("gorev.id", ondelete="CASCADE"), nullable=False
+    )
     tip: Mapped[str] = mapped_column(String(32), nullable=False)  # yaklasan_termin | gecikti
     metin: Mapped[str] = mapped_column(Text, nullable=False)
     okundu: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))

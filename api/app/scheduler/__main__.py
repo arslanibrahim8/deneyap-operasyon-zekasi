@@ -1,7 +1,7 @@
 """Zamanlanmis is calistiricisi — madde 6.
 
-  docker compose:  python -m app.scheduler              (surekli)
-  make tarama:     python -m app.scheduler --bir-kez    (demo icin elle tetikleme)
+docker compose:  python -m app.scheduler              (surekli)
+make tarama:     python -m app.scheduler --bir-kez    (demo icin elle tetikleme)
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ def main() -> None:
     while True:
         try:
             bir_tur()
-        except Exception:  # noqa: BLE001 — tek bir tarama hatasi servisi dusurmesin
+        except Exception:
             gunluk.exception("tarama hata verdi, sonraki turda tekrar denenecek")
         time.sleep(siklik_dakika * 60)
 

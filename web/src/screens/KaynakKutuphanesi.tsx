@@ -6,9 +6,11 @@
  *
  *  Yazma yetkisi yalnızca bu roldedir; merkez operasyon bile kılavuz yükleyemez. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, FileText, Upload } from "lucide-react";
+import { AlertTriangle, BookOpen, FileText, Upload } from "lucide-react";
 import { useState } from "react";
+import { useBaglamlar, varsayilanBaglam } from "@/api/baglam";
 import { api } from "@/api/istemci";
+import { SayfaBasligi } from "@/components/SayfaBasligi";
 import type { Belge, Celiski, IcerikBoslugRaporu, Sayfa } from "@/api/tipler";
 import { Bos, Hata, Yukleniyor } from "@/components/Durumlar";
 import { Badge } from "@/components/ui/badge";
@@ -45,18 +47,16 @@ export default function KaynakKutuphanesi() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Kaynak Kütüphanesi</h1>
-          <p className="text-sm text-muted-foreground">
-            Asistan yalnızca <strong>aktif ve tarihi geçerli</strong> belgelerden yanıt üretir.
-            Belge silinmez; eski sürüm pasife alınır ve kayıtta kalır.
-          </p>
-        </div>
-        <Button size="sm" onClick={() => setFormAcik((v) => !v)}>
-          <Upload className="mr-1.5 h-3.5 w-3.5" /> Belge yükle
-        </Button>
-      </div>
+      <SayfaBasligi
+        ikon={BookOpen}
+        baslik="Kaynak Kütüphanesi"
+        aciklama="Asistan yalnızca aktif ve tarihi geçerli belgelerden yanıt üretir. Belge silinmez; eski sürüm pasife alınır ve kayıtta kalır — çelişki uyarısı onu hâlâ okuyabilmeli."
+        eylem={
+          <Button size="sm" onClick={() => setFormAcik((v) => !v)}>
+            <Upload className="h-3.5 w-3.5" /> Belge yükle
+          </Button>
+        }
+      />
 
       {formAcik && <YuklemeFormu onBitti={() => setFormAcik(false)} />}
 
@@ -120,7 +120,7 @@ export default function KaynakKutuphanesi() {
             <div className="flex flex-col divide-y">
               {celiskiler.data.veriler.map((c, i) => (
                 <div key={i} className="flex items-start gap-2 py-2.5">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-uyari" />
                   <div className="min-w-0">
                     <p className="text-sm">
                       <span className="font-medium">{c.kaynak_a}</span> → {c.deger_a} {c.birim}
@@ -187,6 +187,9 @@ export default function KaynakKutuphanesi() {
 
 function YuklemeFormu({ onBitti }: { onBitti: () => void }) {
   const kuyruk = useQueryClient();
+  // baglam_id sunucudan okunur; sabit 1 her seed sonrasi kiriliyordu.
+  const baglamlar = useBaglamlar();
+  const baglamId = varsayilanBaglam(baglamlar.data?.veriler);
   const [ad, setAd] = useState("");
   const [surum, setSurum] = useState("1.0");
   const [baslangic, setBaslangic] = useState(new Date().toISOString().slice(0, 10));
@@ -196,7 +199,7 @@ function YuklemeFormu({ onBitti }: { onBitti: () => void }) {
     mutationFn: () =>
       api.post<Belge>("/belgeler", {
         ad,
-        baglam_id: 1,
+        baglam_id: baglamId,
         surum,
         gecerli_baslangic: baslangic,
         metin,
@@ -244,7 +247,7 @@ function YuklemeFormu({ onBitti }: { onBitti: () => void }) {
         </p>
         {yukle.isError && <Hata hata={yukle.error} />}
         <div className="flex gap-2">
-          <Button size="sm" disabled={!ad || !metin || yukle.isPending} onClick={() => yukle.mutate()}>
+          <Button size="sm" disabled={!ad || !metin || !baglamId || yukle.isPending} onClick={() => yukle.mutate()}>
             {yukle.isPending ? "Yükleniyor…" : "Yükle ve indeksle"}
           </Button>
           <Button size="sm" variant="outline" onClick={onBitti}>

@@ -117,10 +117,34 @@ def celiskileri_bul(adaylar: list[Aday]) -> list[Celiski]:
     return celiskiler
 
 
+# "ve", "ile" gibi baglaclar madde basliginin ortasinda kucuk harfle durur ve
+# basligi bolmemelidir: "Malzeme ve Kit Sayimi".
+_BAGLAC = frozenset({"ve", "ile", "veya", "ya", "da", "de"})
+
+
 def _konu_etiketi(ortak: frozenset[str], aday: Aday) -> str:
-    """Insan okuyacagi konu adi. Parcanin kendi basligi en anlasiliri."""
-    if aday.madde_no:
-        ilk = aday.metin.split(":", 1)
-        if len(ilk) > 1:
-            return ilk[1].strip().split(".")[0][:60]
+    """Insan okuyacagi konu adi — madde BASLIGI, madde govdesi degil.
+
+    Bolumleme baslik satiriyla govdeyi tek metne birlestiriyor:
+        "Madde 5: Malzeme ve Kit Sayimi Her egitim modulu bitiminde ..."
+    Iki nokta sonrasini ilk noktaya kadar almak butun bir cumleyi konu adi
+    yapiyordu. Baslik Title Case yazildigi icin buyuk harfle baslayan kelime
+    dizisini aliyoruz; govdenin ilk kelimesi de cumle basi oldugu icin buyuk
+    harfli olur, onu da atiyoruz (ardindan kucuk harfli kelime geliyorsa).
+    """
+    if aday.madde_no and ":" in aday.metin:
+        govde = aday.metin.split(":", 1)[1].strip()
+        kelimeler = govde.split()
+        alinan: list[str] = []
+        for k in kelimeler:
+            if k[:1].isupper() or k.lower() in _BAGLAC:
+                alinan.append(k)
+            else:
+                break
+        # Son buyuk harfli kelimenin ardindan kucuk harfli kelime geliyorsa
+        # o kelime baslik degil, govdenin ilk cumlesinin basidir.
+        if alinan and len(alinan) < len(kelimeler) and alinan[-1].lower() not in _BAGLAC:
+            alinan.pop()
+        if alinan:
+            return " ".join(alinan)[:60]
     return aday.baslik[:60] if aday.baslik else ", ".join(sorted(ortak)[:3])

@@ -37,6 +37,18 @@ select = ["E", "F", "I", "UP", "B", "ANN", "RUF"]
 ignore = [
     "ANN401",  # Any: 40-kod-standardi.md zaten yasakliyor, ruff cift uyari vermesin
     "E501",    # satir uzunlugunu formatter yonetir
+    # RUF001/002/003 "belirsiz unicode karakter": Turkce ı, ş, ğ, İ ve tirnak
+    # isaretlerinin HEPSINE yaniyor. CLAUDE.md alan terimlerinin ve kullaniciya
+    # gorunen metnin Turkce olmasini ZORUNLU kiliyor; bu kural bu depoda 479
+    # uyari uretiyordu. Her zaman kirmizi yanan bir linter'i kimse kosmaz —
+    # kapatilmasaydi gercek hatalar gurultude kaybolurdu (ANN202 gibi).
+    "RUF001",
+    "RUF002",
+    "RUF003",
+    # B008 "varsayilan argumanda fonksiyon cagrisi": FastAPI'nin
+    # `kimlik: Kimlik = Depends(yetki(...))` deyiminin ta kendisi. Sozlesme her
+    # route'ta bunu istiyor; kural burada dogru olani hata sayiyor.
+    "B008",
 ]
 
 [tool.ruff.lint.per-file-ignores]

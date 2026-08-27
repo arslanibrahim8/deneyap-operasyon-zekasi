@@ -13,8 +13,9 @@ from __future__ import annotations
 import os
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import engine_from_config, pool
+
+from alembic import context
 
 config = context.config
 
@@ -23,7 +24,9 @@ if config.config_file_name is not None:
 
 veritabani_url = os.getenv("DATABASE_URL")
 if not veritabani_url:
-    raise RuntimeError("DATABASE_URL tanimli degil. .env dosyasini kontrol et (cp .env.example .env).")
+    raise RuntimeError(
+        "DATABASE_URL tanimli degil. .env dosyasini kontrol et (cp .env.example .env)."
+    )
 config.set_main_option("sqlalchemy.url", veritabani_url)
 
 # Yeni model app.models altinda tanimlanip Taban'i miras aldiginda otomatik gorulur.

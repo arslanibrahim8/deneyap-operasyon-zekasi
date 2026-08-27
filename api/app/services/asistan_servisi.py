@@ -120,9 +120,7 @@ def _devret(oturum: Session, gorev: Gorev, soru: Soru, gerekce: str | None) -> N
         )
 
 
-def gorev_sorulari(
-    oturum: Session, kimlik: Kimlik, gorev_id: int
-) -> list[SoruGecmisiYaniti]:
+def gorev_sorulari(oturum: Session, kimlik: Kimlik, gorev_id: int) -> list[SoruGecmisiYaniti]:
     """Gorevin soru-yanit gecmisi. Ekranda gorevin altinda durur."""
     gorev_getir(oturum, kimlik, gorev_id)  # kapsam kontrolu
     satirlar = oturum.execute(
@@ -205,7 +203,9 @@ def devirleri_listele(
     ], int(toplam)
 
 
-def devir_cevapla(oturum: Session, kimlik: Kimlik, devir_id: int, girdi: DevirCevabi) -> DevirYaniti:
+def devir_cevapla(
+    oturum: Session, kimlik: Kimlik, devir_id: int, girdi: DevirCevabi
+) -> DevirYaniti:
     """Koordinator cevabi. Soruyu soran kisiye bildirim dusurur."""
     devir = oturum.get(Devir, devir_id)
     if devir is None:

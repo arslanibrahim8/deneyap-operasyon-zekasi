@@ -24,7 +24,7 @@ BUGUN = date(2026, 8, 26)
 def girdi(**degisiklik) -> RiskGirdisi:
     varsayilan = dict(
         durum=Durum.BEKLIYOR,
-        termin=date(2026, 9, 30),          # uzak termin
+        termin=date(2026, 9, 30),  # uzak termin
         oncelik=Oncelik.ORTA,
         simdi=BUGUN,
         birim_gecmis_gecikme_orani=0.0,
@@ -37,7 +37,7 @@ def girdi(**degisiklik) -> RiskGirdisi:
 
 def riskli_girdi() -> RiskGirdisi:
     return girdi(
-        termin=date(2026, 8, 29),          # T-3
+        termin=date(2026, 8, 29),  # T-3
         birim_gecmis_gecikme_orani=0.60,
         sorumlu_acik_gorev_sayisi=14,
         oncelik=Oncelik.KRITIK,
@@ -108,8 +108,9 @@ def test_gecmis_gecikme_yetersiz_gecmiste_tetiklenmez():
     """Üç görevlik geçmişten oran çıkarmak istatistik değil, gürültü."""
     from app.domain.risk.kurallar import gecmis_gecikme
 
-    assert gecmis_gecikme(girdi(birim_gecmis_gecikme_orani=1.0,
-                                birim_gecmis_gorev_sayisi=2)).puan == 0
+    assert (
+        gecmis_gecikme(girdi(birim_gecmis_gecikme_orani=1.0, birim_gecmis_gorev_sayisi=2)).puan == 0
+    )
 
 
 def test_sorumlu_yuku_kurali_tetiklenir():
@@ -130,9 +131,7 @@ def test_durum_hareketsizligi_termine_yakin_bekliyorda_tetiklenir():
 def test_durum_hareketsizligi_devam_ediyorsa_tetiklenmez():
     from app.domain.risk.kurallar import durum_hareketsizligi
 
-    assert durum_hareketsizligi(
-        girdi(durum=Durum.DEVAM_EDIYOR, termin=date(2026, 8, 29))
-    ).puan == 0
+    assert durum_hareketsizligi(girdi(durum=Durum.DEVAM_EDIYOR, termin=date(2026, 8, 29))).puan == 0
 
 
 def test_termin_yakinligi_onemli_ve_yakin_gorevde_tetiklenir():

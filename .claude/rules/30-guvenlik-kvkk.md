@@ -49,7 +49,9 @@ Kapsam `kullanici.birim_id` → `birim.tur` üzerinden **jetondan** türetilir, 
 | `PATCH /gorevler/{id}/kriterler/{kid}` | ❌ | 🔒 | ✅ | ❌ | ❌ | İS: kendi birimi |
 | `POST /gorevler/sablondan` | ✅ | ❌ | ❌ | ❌ | ❌ | — |
 | `GET /gorevler/{id}/risk` | ✅ | ❌ | ✅ | ❌ | ✅ | Risk skoru il sorumlusuna gösterilmez |
+| `POST /gorevler/{id}/risk/karar` | ✅ | ❌ | ✅ | ❌ | ❌ | YY skoru **okur**, karar **vermez**: denetleyen ile karar veren ayrı |
 | `GET /sablonlar` | ✅ | ❌ | ✅ | ❌ | ❌ | — |
+| `GET /baglamlar` | ✅ | ❌ | ✅ | ✅ | ✅ | Form `baglam_id` kaynağı. İS görev oluşturmaz |
 | `POST /taslaklar/genelgeden` | ✅ | ❌ | ❌ | ❌ | ❌ | Kaydetmez; yalnızca taslak döner |
 | `POST /gorevler/toplu` | ✅ | ❌ | ❌ | ❌ | ❌ | — |
 | `GET /bildirimler` | 🔒 | 🔒 | 🔒 | 🔒 | 🔒 | Her rol yalnızca kendi bildirimleri |

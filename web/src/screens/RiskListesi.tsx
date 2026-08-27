@@ -7,9 +7,10 @@
  *  Skor bir ÖNERİDİR. Her satır gerekçesini yanında taşır; nihai karar
  *  koordinatördedir. */
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ArrowRight, Inbox } from "lucide-react";
+import { AlertTriangle, ArrowRight, Inbox, ShieldAlert } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "@/api/istemci";
+import { SayfaBasligi } from "@/components/SayfaBasligi";
 import type { Devir, GorevOzeti, OzetRaporu, Risk, Sayfa } from "@/api/tipler";
 import { Bos, Hata, Yukleniyor } from "@/components/Durumlar";
 import { DurumRozeti, OncelikRozeti, TerminRozeti } from "@/components/Rozetler";
@@ -37,11 +38,11 @@ export default function RiskListesi() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">Risk Listesi</h1>
-        <p className="text-sm text-muted-foreground">
-          Bu görevler <strong>henüz gecikmedi.</strong> Skor bir öneridir; her satırın gerekçesi
-          yanındadır, kararı siz verirsiniz.
-        </p>
+        <SayfaBasligi
+          ikon={ShieldAlert}
+          baslik="Risk Listesi"
+          aciklama="Bu görevler henüz gecikmedi. Skor bir öneridir; her satırın gerekçesi yanındadır, kararı siz verirsiniz ve verdiğiniz karar denetim izine yazılır."
+        />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -155,7 +156,7 @@ function RiskSatiri({ gorev }: { gorev: GorevOzeti }) {
         </div>
       </div>
       <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
-        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-uyari" />
         {risk.data?.gerekce_metni ?? "Gerekçe hesaplanıyor…"}
       </p>
     </div>
@@ -180,7 +181,7 @@ function Metrik({
             vurgu === "destructive"
               ? "text-2xl font-semibold text-destructive"
               : vurgu === "uyari"
-                ? "text-2xl font-semibold text-amber-600"
+                ? "text-2xl font-semibold text-uyari"
                 : "text-2xl font-semibold"
           }
         >

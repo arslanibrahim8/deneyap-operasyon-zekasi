@@ -7,12 +7,11 @@ dayaniyor ve o kural testle korunuyor.
 
 from __future__ import annotations
 
+from app.domain.asistan import Dizin
 from app.domain.asistan.dogrulama import dayanak_kontrol
 from app.domain.asistan.motor import yanitla
 from app.domain.enums import YanitDurumu
 from tests.birim.test_asistan import ESIK, _aday  # noqa: F401  (fixture yardimcilari)
-
-from app.domain.asistan import Dizin
 
 KAYNAK = (
     "Madde 5: Malzeme ve Kit Sayımı Eksik veya hasarlı malzeme tutanağı en geç "
@@ -59,10 +58,20 @@ def test_bos_model_ciktisi_gecmez() -> None:
 def _dizin() -> Dizin:
     from app.domain.asistan.getirme import Aday
 
-    return Dizin([
-        Aday(parca_id=1, belge_id=1, belge_adi="Yönerge", surum="2.0",
-             baslik="BÖLÜM 3", madde_no="Madde 5", sayfa=3, metin=KAYNAK)
-    ])
+    return Dizin(
+        [
+            Aday(
+                parca_id=1,
+                belge_id=1,
+                belge_adi="Yönerge",
+                surum="2.0",
+                baslik="BÖLÜM 3",
+                madde_no="Madde 5",
+                sayfa=3,
+                metin=KAYNAK,
+            )
+        ]
+    )
 
 
 def test_dayanakli_model_ciktisi_kullanilir() -> None:

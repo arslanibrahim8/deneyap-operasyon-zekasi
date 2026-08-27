@@ -38,9 +38,7 @@ def listele(
     return Sayfa(veriler=kayitlar, sayfa=sayfalama.sayfa, boyut=sayfalama.boyut, toplam=toplam)
 
 
-@yonlendirici.get(
-    "/celiskiler", response_model=Sayfa[dict], summary="Surum celiskisi taramasi"
-)
+@yonlendirici.get("/celiskiler", response_model=Sayfa[dict], summary="Surum celiskisi taramasi")
 def celiskiler(
     oturum: Oturum,
     kimlik: Kimlik = Depends(yetki("GET /belgeler/celiskiler")),

@@ -56,8 +56,7 @@ def hatalari_kaydet(uygulama: FastAPI) -> None:
     @uygulama.exception_handler(RequestValidationError)
     async def _dogrulama(_: Request, hata: RequestValidationError) -> JSONResponse:
         alanlar = {
-            ".".join(str(p) for p in h.get("loc", ())[1:]): h.get("msg", "")
-            for h in hata.errors()
+            ".".join(str(p) for p in h.get("loc", ())[1:]): h.get("msg", "") for h in hata.errors()
         }
         return hata_yaniti(422, "dogrulama_hatasi", "Gonderilen veri dogrulanamadi.", alanlar)
 

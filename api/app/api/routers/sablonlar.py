@@ -23,7 +23,5 @@ def listele(
     sayfalama: SayfalamaBagi,
     kimlik: Kimlik = Depends(yetki("GET /sablonlar")),
 ) -> Sayfa[SablonYaniti]:
-    kayitlar, toplam = sablon_servisi.sablonlari_listele(
-        oturum, sayfalama.atla, sayfalama.boyut
-    )
+    kayitlar, toplam = sablon_servisi.sablonlari_listele(oturum, sayfalama.atla, sayfalama.boyut)
     return Sayfa(veriler=kayitlar, sayfa=sayfalama.sayfa, boyut=sayfalama.boyut, toplam=toplam)

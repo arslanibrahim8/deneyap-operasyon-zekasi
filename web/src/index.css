@@ -2,28 +2,163 @@
 @tailwind components;
 @tailwind utilities;
 
-/* shadcn/ui varsayilan tema degiskenleri. Ozel CSS yazilmaz; renkler buradan. */
+/* ─────────────────────────────────────────────────────────────────────────
+   Tema — operasyon konsolu
+
+   Bu bir "yonetim paneli" degil, bir NOBET EKRANI. Gun boyu acik kalir ve
+   bakan kisinin ilk saniyede gormesi gereken sey risktir. Renk butcesi buna
+   gore dar tutuldu: yuzeyler notr, renk yalnizca DURUM tasir.
+
+     kehribar  yaklasan termin      gul   gecikmis
+     zumrut    tamamlandi           deniz devam ediyor
+     turkuaz   marka / eylem
+
+   Degisken ADLARI shadcn ile ayni birakildi; mevcut bilesenler dokunulmadan
+   calismaya devam etsin diye. Degerler yeniden ayarlandi.
+   ───────────────────────────────────────────────────────────────────────── */
+
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-    --radius: 0.5rem;
+    --card-foreground: 222 47% 11%;
+
+    /* Yuzey basamaklari: pano bir tablo yigini degil, katmanli bir ekran */
+    --yuzey-batik: 214 32% 95%;
+    --yuzey-yukselti: 0 0% 100%;
+
+    --primary: 190 95% 30%;
+    --primary-foreground: 180 100% 97%;
+
+    --secondary: 214 32% 94%;
+    --secondary-foreground: 222 47% 20%;
+
+    --muted: 214 32% 95%;
+    --muted-foreground: 215 20% 45%;
+
+    --accent: 190 60% 94%;
+    --accent-foreground: 192 80% 20%;
+
+    --destructive: 350 78% 48%;
+    --destructive-foreground: 0 0% 100%;
+
+    --uyari: 35 92% 45%;
+    --basari: 158 70% 33%;
+    --bilgi: 205 85% 42%;
+
+    --border: 214 30% 88%;
+    --input: 214 30% 86%;
+    --ring: 190 95% 35%;
+
+    --radius: 0.75rem;
+
+    /* Kenar cubugu kendi paletini tasir: govdeden ayri bir duzlem */
+    --kenar-cubugu: 215 40% 13%;
+    --kenar-cubugu-metin: 213 30% 82%;
+    --kenar-cubugu-aktif: 190 90% 45%;
   }
-  * { @apply border-border; }
-  body { @apply bg-background text-foreground antialiased; }
+
+  .dark {
+    --background: 222 45% 7%;
+    --foreground: 213 31% 91%;
+
+    --card: 222 40% 10%;
+    --card-foreground: 213 31% 91%;
+
+    --yuzey-batik: 222 45% 6%;
+    --yuzey-yukselti: 220 38% 13%;
+
+    --primary: 187 92% 45%;
+    --primary-foreground: 200 100% 8%;
+
+    --secondary: 220 30% 17%;
+    --secondary-foreground: 213 31% 88%;
+
+    --muted: 220 30% 15%;
+    --muted-foreground: 215 18% 60%;
+
+    --accent: 192 55% 18%;
+    --accent-foreground: 187 90% 75%;
+
+    --destructive: 350 80% 58%;
+    --destructive-foreground: 0 0% 100%;
+
+    --uyari: 38 95% 58%;
+    --basari: 158 62% 48%;
+    --bilgi: 205 88% 60%;
+
+    --border: 220 25% 20%;
+    --input: 220 25% 22%;
+    --ring: 187 92% 50%;
+
+    --kenar-cubugu: 224 45% 6%;
+    --kenar-cubugu-metin: 215 22% 68%;
+    --kenar-cubugu-aktif: 187 92% 52%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Sayilar tabloda kayarsa goz karsilastiramaz: sabit genislik */
+  .sayisal {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    @apply bg-primary/25;
+  }
+
+  /* Ince kaydirma cubugu — koyu temada varsayilan cok gurultulu */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full border-4 border-solid border-transparent bg-muted-foreground/25 bg-clip-content;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/40 bg-clip-content;
+  }
+
+  /* Klavyeyle gezinen kullanici nerede oldugunu gormeli */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+@layer components {
+  /* Girisin ve bos ekranlarin zeminindeki ince izgara — bosluk "bitmemis"
+     degil "sakin" gorunsun diye */
+  .izgara-zemin {
+    background-image:
+      linear-gradient(to right, hsl(var(--border) / 0.5) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.5) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+
+  /* Kartin ust kenarindaki durum seridi — rengi utility ile verilir */
+  .serit-ust {
+    @apply relative overflow-hidden;
+  }
+  .serit-ust::before {
+    content: "";
+    @apply absolute inset-x-0 top-0 h-1;
+    background: currentColor;
+  }
 }

@@ -15,14 +15,14 @@ from tests.duman.conftest import basliklar
 
 
 @pytest.fixture
-def yeni_gorev(istemci: httpx.Client, merkez: dict) -> dict:
+def yeni_gorev(istemci: httpx.Client, merkez: dict, baglam_id: int) -> dict:
     """Üç ile aynı anda atanmış görev (kriter 3.2)."""
     y = istemci.post(
         "/gorevler",
         json={
             "baslik": "Uçtan uca test görevi",
             "aciklama": "Test amaçlı oluşturuldu.",
-            "baglam_id": 1,
+            "baglam_id": baglam_id,
             "oncelik": "yuksek",
             "termin": str(date.today() + timedelta(days=10)),
             "iller": ["Ankara", "İzmir", "Trabzon"],
@@ -52,11 +52,16 @@ def test_eksik_alan_422(istemci: httpx.Client, merkez: dict):
     assert y.json()["hata"]["kod"] == "dogrulama_hatasi"
 
 
-def test_tanimsiz_il_404(istemci: httpx.Client, merkez: dict):
+def test_tanimsiz_il_404(istemci: httpx.Client, merkez: dict, baglam_id: int):
     y = istemci.post(
         "/gorevler",
-        json={"baslik": "x", "baglam_id": 1, "oncelik": "orta",
-              "termin": str(date.today() + timedelta(days=5)), "iller": ["Atlantis"]},
+        json={
+            "baslik": "x",
+            "baglam_id": baglam_id,
+            "oncelik": "orta",
+            "termin": str(date.today() + timedelta(days=5)),
+            "iller": ["Atlantis"],
+        },
         headers=basliklar(merkez),
     )
     assert y.status_code == 404
@@ -209,9 +214,9 @@ def test_sayfalama_zarfi(istemci: httpx.Client, merkez: dict):
 # ── 6.4 · Risk skoru gerekçeli ────────────────────────────────────────────
 def test_risk_skoru_okunabilir_gerekce_dondurur(istemci: httpx.Client, koordinator: dict):
     bas = basliklar(koordinator)
-    riskliler = istemci.get(
-        "/gorevler", params={"riskli": True, "boyut": 3}, headers=bas
-    ).json()["veriler"]
+    riskliler = istemci.get("/gorevler", params={"riskli": True, "boyut": 3}, headers=bas).json()[
+        "veriler"
+    ]
     assert riskliler, "seed riskli görev üretmeli"
     for g in riskliler:
         # Henüz gecikmemiş olmalı (kriter 6.4)

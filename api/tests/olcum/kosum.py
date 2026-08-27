@@ -21,9 +21,9 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from app.data.katalog import dosyadan_adaylar
 from app.domain.asistan import Dizin
 from app.domain.asistan.motor import yanitla
-from app.data.katalog import dosyadan_adaylar
 
 SORU_DOSYASI = Path(__file__).parent / "veri" / "kiyas_sorulari.json"
 
@@ -74,8 +74,7 @@ def kosum(*, esik: float) -> dict[str, KumeSonucu]:
             continue
 
         dogru_atif = sonuc.durum == "yanitlandi" and any(
-            atif.madde_no and soru["beklenen_madde"] in atif.madde_no
-            for atif in sonuc.atiflar
+            atif.madde_no and soru["beklenen_madde"] in atif.madde_no for atif in sonuc.atiflar
         )
         for k in hedefler:
             k.cevaplanabilir += 1
@@ -100,10 +99,12 @@ def rapor(*, esik: float) -> str:
             continue
         devir = f"{k.tuzak_devredildi}/{k.tuzak}" if k.tuzak else "—"
         uyd = f"%{k.uydurma_orani:.0f}" if k.tuzak else "—"
-        isabet = f"{k.isabet}/{k.cevaplanabilir} (%{k.isabet_orani:.0f})" if k.cevaplanabilir else "—"
+        isabet = (
+            f"{k.isabet}/{k.cevaplanabilir} (%{k.isabet_orani:.0f})" if k.cevaplanabilir else "—"
+        )
         satirlar.append(f"{ad:<22}{devir:>14}{uyd:>11}{isabet:>18}")
     satirlar.append("─" * 66)
-    satirlar.append(f"Hedef: uydurma %0 · kaynak isabeti >= %85")
+    satirlar.append("Hedef: uydurma %0 · kaynak isabeti >= %85")
     if hepsi.uydurmalar:
         satirlar.append("")
         satirlar.append("Kaynagi olmadigi halde yanit uretilen sorular:")

@@ -116,8 +116,20 @@ def _korunan_kelimeler() -> frozenset[str]:
     from app.services.iller import ILLER
 
     return frozenset(ILLER) | {
-        "DENEYAP", "TEKNOFEST", "Türkiye", "Teknoloji", "Atölyeleri", "Merkez",
-        "Genel", "Müdürlüğü", "Vakfı", "Ön", "Tasarım", "Raporu", "Madde", "Bölüm",
+        "DENEYAP",
+        "TEKNOFEST",
+        "Türkiye",
+        "Teknoloji",
+        "Atölyeleri",
+        "Merkez",
+        "Genel",
+        "Müdürlüğü",
+        "Vakfı",
+        "Ön",
+        "Tasarım",
+        "Raporu",
+        "Madde",
+        "Bölüm",
     }
 
 

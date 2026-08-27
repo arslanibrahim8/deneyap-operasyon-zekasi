@@ -36,12 +36,12 @@ def _yanit(sablon: GorevSablonu) -> SablonYaniti:
     )
 
 
-def sablonlari_listele(
-    oturum: Session, atla: int, boyut: int
-) -> tuple[list[SablonYaniti], int]:
+def sablonlari_listele(oturum: Session, atla: int, boyut: int) -> tuple[list[SablonYaniti], int]:
     toplam = oturum.scalar(select(func.count()).select_from(GorevSablonu)) or 0
     kayitlar = list(
-        oturum.scalars(select(GorevSablonu).order_by(GorevSablonu.ad.asc()).offset(atla).limit(boyut))
+        oturum.scalars(
+            select(GorevSablonu).order_by(GorevSablonu.ad.asc()).offset(atla).limit(boyut)
+        )
     )
     return [_yanit(s) for s in kayitlar], int(toplam)
 

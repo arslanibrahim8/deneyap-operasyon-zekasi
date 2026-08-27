@@ -58,8 +58,18 @@ def test_koordinator_coklu_il_gorur(istemci: httpx.Client, koordinator: dict):
 @pytest.mark.parametrize(
     "metot,yol,govde",
     [
-        ("POST", "/gorevler", {"baslik": "x", "baglam_id": 1, "oncelik": "orta",
-                               "termin": "2026-12-01", "birim_id": 1, "sorumlu_id": 1}),
+        (
+            "POST",
+            "/gorevler",
+            {
+                "baslik": "x",
+                "baglam_id": 1,
+                "oncelik": "orta",
+                "termin": "2026-12-01",
+                "birim_id": 1,
+                "sorumlu_id": 1,
+            },
+        ),
     ],
 )
 def test_il_sorumlusu_gorev_olusturamaz(
@@ -71,9 +81,9 @@ def test_il_sorumlusu_gorev_olusturamaz(
 
 
 def test_risk_skoru_il_sorumlusuna_kapali(istemci: httpx.Client, il_ankara: dict):
-    gorev_id = istemci.get(
-        "/gorevler", params={"boyut": 1}, headers=basliklar(il_ankara)
-    ).json()["veriler"][0]["id"]
+    gorev_id = istemci.get("/gorevler", params={"boyut": 1}, headers=basliklar(il_ankara)).json()[
+        "veriler"
+    ][0]["id"]
     y = istemci.get(f"/gorevler/{gorev_id}/risk", headers=basliklar(il_ankara))
     assert y.status_code == 403
     assert y.json()["hata"]["kod"] == "yetki_yok"

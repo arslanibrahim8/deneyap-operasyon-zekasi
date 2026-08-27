@@ -37,17 +37,24 @@ MO = merkez_operasyon · İS = il_sorumlusu · KO = koordinator · BY = bilgi_yo
 | PATCH | `/gorevler/{id}/kriterler/{kriter_id}` | İS, KO | `{karsilandi, gerekce}` |
 | POST | `/gorevler/sablondan` | MO | `{sablon_id, iller[], termin}` |
 | GET | `/gorevler/{id}/risk` | MO, KO, YY | `{skor, gerekce_metni, hesap_zamani}` |
+| POST | `/gorevler/{id}/risk/karar` | MO, KO | `{karar, gerekce}` → denetim izine `risk_karari` olayı |
 
 `GET /gorevler` sorgu parametreleri: `birim_id` `il` `durum` `oncelik` `baglam_id` `sorumlu_id`
 `termin_baslangic` `termin_bitis` `riskli` `sirala` (varsayılan `risk_desc`) + sayfalama.
 
-### Görev şablonları — madde 3
+### Görev şablonları ve bağlam — madde 3
 
 | Metot | Yol | Erişim |
 |---|---|---|
 | GET | `/sablonlar` | MO, KO |
+| GET | `/baglamlar` | MO, KO, BY, YY |
 
-Yönetim ekranı yok; veritabanında üç hazır şablon bulunur.
+Yönetim ekranı yok; veritabanında üç hazır şablon ve iki bağlam bulunur.
+
+`/baglamlar` **Kapı 1'den sonra eklendi.** Gerekçe: `gorev.baglam_id` NOT NULL ve madde 3'ün
+görev oluşturma formu bu alanı doldurmak zorunda; arayüzün geçerli id'leri öğreneceği başka uç
+yoktu. Sabit kodlanan id her `make seed` sonrası kırılıyordu. Endpoint **eklendi**, mevcut hiçbir
+uç veya alan adı **değişmedi** — Kapı 1'in kilitlediği şey budur.
 
 ### Genelgeden taslak üretimi — V1, AI
 
@@ -75,13 +82,15 @@ Bildirim gövdesi `gorev_id` taşır; arayüz tıklamada göreve gider.
 | GET | `/belgeler` | BY, KO, MO | `baglam_id`, `aktif` filtresi |
 | POST | `/belgeler` | BY | Yükleme + bölümleme + indeksleme tetikler |
 | PATCH | `/belgeler/{id}` | BY | Pasife alma: `{aktif, gecerli_bitis}` |
+| GET | `/belgeler/celiskiler` | MO, KO, BY, YY | Sürüm çelişkisi taraması. Pasif sürümler dahil |
 
 ### Asistan ve devir — V1
 
 | Metot | Yol | Erişim | Not |
 |---|---|---|---|
 | POST | `/gorevler/{id}/sorular` | kapsam içi | Soru → yanıt. Eşik altı → `durum: "devredildi"` |
-| GET | `/devirler` | KO | Yanıtlanamayan soru kuyruğu |
+| GET | `/gorevler/{id}/sorular` | kapsam içi | Soru-yanıt geçmişi. Sayfa zarfı döner |
+| GET | `/devirler` | KO | Yanıtlanamayan soru kuyruğu. `?yalnizca_acik=true` |
 | POST | `/devirler/{id}/cevap` | KO | `{cevap, sss_adayi_mi}` |
 
 ### Raporlar — madde 4, yönetici sekmesi
@@ -95,6 +104,19 @@ Bildirim gövdesi `gorev_id` taşır; arayüz tıklamada göreve gider.
 ### Sağlık
 
 `GET /saglik` — kimlik doğrulama istemez, `{durum, surum}` döner.
+
+## Kapı 1'den sonra eklenen uçlar
+
+Kapı 1 endpoint **adı ve alan adı değiştirmeyi** kilitler; eklemeyi değil. Eklenen üç uç:
+
+| Uç | Gerekçe |
+|---|---|
+| `GET /baglamlar` | `gorev.baglam_id` NOT NULL; formun geçerli id'yi öğreneceği uç yoktu |
+| `GET /belgeler/celiskiler` | Sürüm çelişkisi taraması arayüze açılmalıydı |
+| `POST /gorevler/{id}/risk/karar` | CLAUDE.md: skor öneridir, "nihai karar koordinatörde, **kararı loglanır**" |
+
+Üçü de matrise satır olarak eklendi ve `tests/duman/test_sozlesme.py` kayıtlı route ile
+matrisin örtüştüğünü her koşuda doğrular.
 
 ## Sayfalama standardı
 

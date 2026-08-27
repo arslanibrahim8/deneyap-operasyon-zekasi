@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
-from sqlalchemy import Select, case, func, select
+from sqlalchemy import ColumnElement, Select, case, func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import ayarlar
@@ -101,7 +101,7 @@ def _kapsamli_sorgu(kimlik: Kimlik, filtre: GorevFiltresi) -> Select:
     return sorgu
 
 
-def _siralama(sirala: str):
+def _siralama(sirala: str) -> tuple[ColumnElement, ...]:
     """Ikincil anahtar HER ZAMAN termin: esit skorda liste rastgele kaymasin."""
     if sirala == "termin_asc":
         return (Gorev.termin.asc(), Gorev.id.asc())
@@ -124,9 +124,7 @@ def gorev_listele(
     sorgu = _kapsamli_sorgu(kimlik, filtre)
     toplam = oturum.scalar(select(func.count()).select_from(sorgu.subquery())) or 0
     kayitlar = list(
-        oturum.scalars(
-            sorgu.order_by(*_siralama(filtre.sirala)).offset(atla).limit(boyut)
-        ).unique()
+        oturum.scalars(sorgu.order_by(*_siralama(filtre.sirala)).offset(atla).limit(boyut)).unique()
     )
     return kayitlar, toplam
 

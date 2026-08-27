@@ -40,7 +40,9 @@ def test_il_sorumlusu_baska_birime_erisemez():
     with pytest.raises(YetkiHatasi) as h:
         kapsam_dogrula(il_sorumlusu(ANKARA), IZMIR)
     assert h.value.kod == "kapsam_disi"
-    assert h.value.http_kodu == 403, "sözleşme 403 diyor; 404 kaydın varlığını gizler ama kriter düşer"
+    assert h.value.http_kodu == 403, (
+        "sözleşme 403 diyor; 404 kaydın varlığını gizler ama kriter düşer"
+    )
 
 
 def test_kapsam_filtresi_il_sorumlusunu_kendi_birimine_kilitler():

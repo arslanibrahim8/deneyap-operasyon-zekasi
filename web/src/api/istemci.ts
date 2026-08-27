@@ -61,8 +61,17 @@ export async function istek<T>(
   return veri as T;
 }
 
+/** Kok altindaki uclar icin taban yolu. `/saglik` /api/v1 altinda DEGIL. */
+const KOK = TABAN.replace(/\/api\/v1\/?$/, "");
+
 export const api = {
   get: <T>(yol: string, sorgu?: Record<string, unknown>) => istek<T>(yol, { sorgu }),
+  /** /api/v1 disindaki uclar (bugun yalnizca /saglik). */
+  ham: async <T>(yol: string): Promise<T> => {
+    const yanit = await fetch(KOK + yol);
+    if (!yanit.ok) throw new IstekHatasi(yanit.status, { kod: "hata", mesaj: "", ayrinti: {} });
+    return (await yanit.json()) as T;
+  },
   post: <T>(yol: string, govde?: unknown) =>
     istek<T>(yol, { method: "POST", body: govde ? JSON.stringify(govde) : undefined }),
   patch: <T>(yol: string, govde: unknown) =>

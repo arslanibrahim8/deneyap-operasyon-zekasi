@@ -34,9 +34,7 @@ def ozet(
     return rapor_servisi.ozet(oturum, bugun=date.today())
 
 
-@yonlendirici.get(
-    "/denetim-izi", response_model=Sayfa[DenetimSatiri], summary="Denetim izi"
-)
+@yonlendirici.get("/denetim-izi", response_model=Sayfa[DenetimSatiri], summary="Denetim izi")
 def denetim_izi(
     oturum: Oturum,
     sayfalama: SayfalamaBagi,
@@ -56,9 +54,7 @@ def denetim_izi(
     return Sayfa(veriler=kayitlar, sayfa=sayfalama.sayfa, boyut=sayfalama.boyut, toplam=toplam)
 
 
-@yonlendirici.get(
-    "/icerik-boslugu", response_model=IcerikBoslugRaporu, summary="Icerik boslugu"
-)
+@yonlendirici.get("/icerik-boslugu", response_model=IcerikBoslugRaporu, summary="Icerik boslugu")
 def icerik_boslugu(
     oturum: Oturum,
     kimlik: Kimlik = Depends(yetki("GET /raporlar/icerik-boslugu")),

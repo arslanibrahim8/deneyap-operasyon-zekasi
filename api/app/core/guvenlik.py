@@ -26,7 +26,7 @@ def parola_ozetle(parola: str) -> str:
 def parola_dogrula(parola: str, ozet: str) -> bool:
     try:
         return _ozetleyici.verify(ozet, parola)
-    except (VerifyMismatchError, Exception):  # noqa: B014 — argon2 birden fazla tip firlatir
+    except (VerifyMismatchError, Exception):
         return False
 
 
