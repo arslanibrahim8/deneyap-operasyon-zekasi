@@ -113,7 +113,8 @@ Ayrıntı buraya değil, `.claude/rules/` altına yazılır:
 - `.claude/rules/30-guvenlik-kvkk.md` — RBAC matrisi, satır seviyesi kısıtlar, maskeleme
 - `.claude/rules/40-kod-standardi.md` — isimlendirme, tipler, test yapısı, commit formatı
 
-Jüriye gidecek belgeler: `docs/yapay-zeka-kullanimi.md` (madde 05) · `docs/iyi-olurdu.md`
+Jüriye gidecek belgeler: `docs/yapay-zeka-kullanimi.md` (madde 05) ·
+`docs/is-modeli-kanvasi.md` · `docs/iyi-olurdu.md`
 
 Skill'ler: `/madde-kontrol` `/kapi-1` `/kapi-2` `/demo-provasi`
 
