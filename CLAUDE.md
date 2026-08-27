@@ -59,6 +59,11 @@ Dokuz katmanın altısı kasten kural motoru. Model yalnızca şurada:
 AI kullanmayan katmanlar: alım/birleştirme, görev çekirdeği, kaynak havuzu (sürüm+geçerlilik),
 denetim izi. Bunlara model sokma.
 
+**Model zorunlu değil.** `MODEL_ADI` boşsa ürün kural motoruyla çalışır; bağlıysa yerel Ollama
+(sıfır maliyet, veri kurum dışına çıkmaz). Model çıktısı kaynakla **mekanik** karşılaştırılır:
+kaçak sayı veya düşük dayanak oranı çıktıyı reddettirir. Model iyileştirebilir, bozamaz.
+Eşik tahminle değil ölçümle seçilir — `make olcum`. Madde 05: `docs/yapay-zeka-kullanimi.md`.
+
 ## YASAKLAR
 
 - **Altı zorunlu madde dışına özellik ekleme.** Fikir varsa `docs/iyi-olurdu.md`'ye `ÖNERİ:`
@@ -107,6 +112,8 @@ Ayrıntı buraya değil, `.claude/rules/` altına yazılır:
 - `.claude/rules/20-api-sozlesmesi.md` — endpoint listesi, hata kodları, sayfalama
 - `.claude/rules/30-guvenlik-kvkk.md` — RBAC matrisi, satır seviyesi kısıtlar, maskeleme
 - `.claude/rules/40-kod-standardi.md` — isimlendirme, tipler, test yapısı, commit formatı
+
+Jüriye gidecek belgeler: `docs/yapay-zeka-kullanimi.md` (madde 05) · `docs/iyi-olurdu.md`
 
 Skill'ler: `/madde-kontrol` `/kapi-1` `/kapi-2` `/demo-provasi`
 
