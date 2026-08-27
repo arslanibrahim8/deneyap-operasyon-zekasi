@@ -158,3 +158,55 @@ def test_matriste_olmayan_endpoint_reddedilir():
     with pytest.raises(YetkiHatasi) as h:
         rol_dogrula(merkez(), "GET /kayitli-olmayan-uc")
     assert h.value.kod == "yetki_yok"
+
+
+# ── V1 uclari matriste var mi ──────────────────────────────────────────────
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "GET /sablonlar",
+        "POST /gorevler/sablondan",
+        "POST /taslaklar/genelgeden",
+        "POST /gorevler/toplu",
+        "GET /belgeler",
+        "POST /belgeler",
+        "PATCH /belgeler/{id}",
+        "GET /belgeler/celiskiler",
+        "POST /gorevler/{id}/sorular",
+        "GET /gorevler/{id}/sorular",
+        "GET /devirler",
+        "POST /devirler/{id}/cevap",
+        "GET /raporlar/ozet",
+        "GET /raporlar/denetim-izi",
+        "GET /raporlar/icerik-boslugu",
+    ],
+)
+def test_v1_uclari_matriste_kayitli(endpoint):
+    """Matriste satırı olmayan endpoint eklenmiş sayılmaz (30-guvenlik-kvkk.md).
+
+    Route yazılıp buraya satır eklenmezse rol_dogrula zaten 403 verir — ama sessizce,
+    'yetkin yok' diyerek. Bu test o sessizliği gürültüye çevirir.
+    """
+    assert endpoint in ERISIM, f"{endpoint} RBAC matrisinde yok"
+    assert ERISIM[endpoint], f"{endpoint} hiçbir role açık değil — kopyala-yapıştır hatası olabilir"
+
+
+def test_soru_sorma_ve_gecmis_okuma_ayri_yetkiler():
+    """Yetkili yönetici geçmişi OKUR ama soru SORAMAZ.
+
+    Denetleyen ile işi yapan aynı kişi değildir; yönetici kuyruğa iş ekleyemez.
+    """
+    assert Rol.YETKILI_YONETICI in ERISIM["GET /gorevler/{id}/sorular"]
+    assert Rol.YETKILI_YONETICI not in ERISIM["POST /gorevler/{id}/sorular"]
+
+
+def test_devir_kuyrugu_yalnizca_koordinatorde():
+    """Devir kuyruğu koordinatörün iş listesidir; merkez operasyon bile giremez."""
+    for e in ("GET /devirler", "POST /devirler/{id}/cevap"):
+        assert ERISIM[e] == frozenset({Rol.KOORDINATOR})
+
+
+def test_taslak_uretimi_ve_toplu_kaydetme_yalnizca_merkezde():
+    """İnsan onay kapısının iki yarısı da tek roldedir; kapı bölünmez."""
+    for e in ("POST /taslaklar/genelgeden", "POST /gorevler/toplu"):
+        assert ERISIM[e] == frozenset({Rol.MERKEZ_OPERASYON})

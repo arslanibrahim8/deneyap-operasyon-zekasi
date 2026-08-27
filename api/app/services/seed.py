@@ -23,16 +23,24 @@ from app.core.config import ayarlar
 from app.core.guvenlik import parola_ozetle
 from app.core.veritabani import OturumUret
 from app.domain.enums import BaglamTuru, BirimTuru, Durum, Kaynak, OlayTipi, Oncelik, Rol
+from app.data.katalog import KAYNAK_KATALOGU, KAYNAK_DIZINI
+from app.domain.asistan import bolumle
 from app.models import (
+    Atif,
     Baglam,
+    Belge,
     Bildirim,
     Birim,
     Gorev,
     GorevKriteri,
     GorevOlayi,
+    Devir,
     GorevSablonu,
     Kullanici,
+    Parca,
     RiskSkoru,
+    Soru,
+    Yanit,
 )
 from app.services.iller import ADLAR, ILLER, SOYADLAR
 
@@ -74,7 +82,10 @@ def _temizle(oturum: Session) -> None:
     DELETE'i engelledigi icin tetikleyici gecici olarak devre disi birakilir —
     bu YALNIZCA seed'e ozgu bir kacamaktir."""
     oturum.execute(text("ALTER TABLE gorev_olayi DISABLE TRIGGER trg_gorev_olayi_append_only"))
-    for model in (Bildirim, RiskSkoru, GorevOlayi, GorevKriteri, Gorev, GorevSablonu):
+    for model in (
+        Atif, Yanit, Devir, Soru, Bildirim, RiskSkoru, GorevOlayi, GorevKriteri, Gorev, GorevSablonu,
+        Parca, Belge,
+    ):
         oturum.execute(delete(model))
     oturum.execute(text("ALTER TABLE gorev_olayi ENABLE TRIGGER trg_gorev_olayi_append_only"))
     oturum.execute(delete(Kullanici))
@@ -85,6 +96,43 @@ def _temizle(oturum: Session) -> None:
 
 def _olay(gorev_id: int, tip: OlayTipi, zaman: datetime, **kw: object) -> GorevOlayi:
     return GorevOlayi(gorev_id=gorev_id, tip=tip.value, zaman=zaman, **kw)  # type: ignore[arg-type]
+
+
+def _kaynaklari_yukle(oturum: Session, baglamlar: dict[str, Baglam]) -> tuple[int, int]:
+    """Katalogdaki kilavuzlari belge + parca olarak yazar.
+
+    Ayni yonergenin iki surumu de yuklenir: v1 pasif, v2 yururlukte. Celiski
+    uyarisi ancak boyle gosterilebilir — tek surumlu bir havuzda "surum celiskisi"
+    iddiasi kanitlanamaz.
+    """
+    belge_sayisi = parca_sayisi = 0
+    for tanim in KAYNAK_KATALOGU:
+        yol = KAYNAK_DIZINI / tanim.dosya
+        if not yol.exists():
+            continue
+        belge = Belge(
+            ad=tanim.ad,
+            baglam_id=baglamlar[tanim.baglam.value].id,
+            surum=tanim.surum,
+            gecerli_baslangic=tanim.gecerli_baslangic,
+            gecerli_bitis=tanim.gecerli_bitis,
+            aktif=tanim.aktif,
+        )
+        oturum.add(belge)
+        oturum.flush()
+        belge_sayisi += 1
+        for parca in bolumle(yol.read_text(encoding="utf-8")):
+            oturum.add(
+                Parca(
+                    belge_id=belge.id,
+                    metin=parca.metin,
+                    madde_no=parca.madde_no,
+                    sayfa=parca.sayfa,
+                    embedding=None,  # gomme ureten model ortami baglaninca doldurulur
+                )
+            )
+            parca_sayisi += 1
+    return belge_sayisi, parca_sayisi
 
 
 def calistir() -> dict[str, int]:
@@ -101,6 +149,10 @@ def calistir() -> dict[str, int]:
         program = Baglam(tur=BaglamTuru.PROGRAM.value, ad="DENEYAP Türkiye", donem="2026 Güz")
         yarisma = Baglam(tur=BaglamTuru.YARISMA.value, ad="TEKNOFEST", donem="2026")
         oturum.add_all([program, yarisma])
+        oturum.flush()
+        belge_sayisi, parca_sayisi = _kaynaklari_yukle(
+            oturum, {"program": program, "yarisma": yarisma}
+        )
 
         # ── Birimler: 81 il + merkez ───────────────────────────────────────
         merkez = Birim(il="Merkez", tur=BirimTuru.MERKEZ.value)
@@ -312,6 +364,8 @@ def calistir() -> dict[str, int]:
             "gorev": len(gorevler),
             "olay": len(olaylar),
             "aciklamasiz_kapatilan": aciklamasiz_kapatilan,
+            "belge": belge_sayisi,
+            "parca": parca_sayisi,
         }
 
     # Risk skorlarini hesapla — pano bunlar olmadan bos gorunur

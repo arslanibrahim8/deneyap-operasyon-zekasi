@@ -14,7 +14,6 @@ from fastapi import APIRouter, Depends, Query
 from app.api.deps import Oturum, SayfalamaBagi, yetki
 from app.domain.enums import Durum, Oncelik
 from app.domain.yetki import Kimlik
-from app.services import gorev_servisi, risk_servisi, sunum
 from app.schemas.gorev import (
     DurumGecisiIstegi,
     GorevDetayi,
@@ -25,8 +24,10 @@ from app.schemas.gorev import (
     KriterYaniti,
     OlayYaniti,
     RiskYaniti,
+    SablondanGorev,
 )
 from app.schemas.ortak import Sayfa
+from app.services import gorev_servisi, risk_servisi, sablon_servisi, sunum
 
 yonlendirici = APIRouter(prefix="/gorevler", tags=["gorevler"])
 
@@ -42,9 +43,15 @@ def listele(
     baglam_id: Annotated[int | None, Query()] = None,
     sorumlu_id: Annotated[int | None, Query()] = None,
     riskli: Annotated[bool | None, Query()] = None,
+    termin_baslangic: Annotated[date | None, Query()] = None,
+    termin_bitis: Annotated[date | None, Query()] = None,
+    sirala: Annotated[str, Query(pattern="^(risk_desc|termin_asc|termin_desc|oncelik_desc|olusturma_desc)$")] = gorev_servisi.VARSAYILAN_SIRALAMA,
     kimlik: Kimlik = Depends(yetki("GET /gorevler")),
 ) -> Sayfa[GorevOzeti]:
-    """Kapsam filtresi SUNUCUDA uygulanir. birim_id bir daraltmadir, genisletme degil."""
+    """Kapsam filtresi SUNUCUDA uygulanir. birim_id bir daraltmadir, genisletme degil.
+
+    Gecersiz `sirala` degeri 422 doner, sessizce varsayilana dusmez.
+    """
     filtre = gorev_servisi.GorevFiltresi(
         birim_id=birim_id,
         il=il,
@@ -53,6 +60,9 @@ def listele(
         baglam_id=baglam_id,
         sorumlu_id=sorumlu_id,
         riskli=riskli,
+        termin_baslangic=termin_baslangic,
+        termin_bitis=termin_bitis,
+        sirala=sirala,
     )
     kayitlar, toplam = gorev_servisi.gorev_listele(
         oturum, kimlik, filtre, sayfalama.atla, sayfalama.boyut
@@ -73,6 +83,20 @@ def olustur(
 ) -> Sayfa[GorevOzeti]:
     """`iller` verilirse il basina bir gorev satiri uretir (81 il senaryosu)."""
     uretilenler = gorev_servisi.gorev_olustur(oturum, kimlik, istek)
+    ozetler = sunum.gorev_ozetleri(oturum, uretilenler, date.today())
+    return Sayfa(veriler=ozetler, sayfa=1, boyut=len(ozetler), toplam=len(ozetler))
+
+
+@yonlendirici.post(
+    "/sablondan", response_model=Sayfa[GorevOzeti], status_code=201, summary="Sablondan gorev"
+)
+def sablondan(
+    istek: SablondanGorev,
+    oturum: Oturum,
+    kimlik: Kimlik = Depends(yetki("POST /gorevler/sablondan")),
+) -> Sayfa[GorevOzeti]:
+    """Uretilen gorev sablonun kriterlerini ve varsayilan suresini devralir (kriter 3.3)."""
+    uretilenler = sablon_servisi.sablondan_uret(oturum, kimlik, istek)
     ozetler = sunum.gorev_ozetleri(oturum, uretilenler, date.today())
     return Sayfa(veriler=ozetler, sayfa=1, boyut=len(ozetler), toplam=len(ozetler))
 

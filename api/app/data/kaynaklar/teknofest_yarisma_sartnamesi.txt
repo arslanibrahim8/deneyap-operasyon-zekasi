@@ -1,0 +1,9 @@
+[SAYFA 1]
+BÖLÜM 1: BAŞVURU VE KATEGORİ KOŞULLARI
+Madde 1: Takım Yapısı
+TEKNOFEST yarışmalarına katılan takımlar en az 2, en fazla 8 kişiden oluşabilir. İl sorumluları kendi ilindeki DENEYAP takımlarının danışman atamalarını doğrulamak zorundadır.
+
+[SAYFA 2]
+BÖLÜM 2: RAPOR TESLİM VE DEĞERLENDİRME
+Madde 4: Ön Tasarım Raporu
+Ön Tasarım Raporu (ÖTR) sisteme PDF formatında ve en fazla 25 MB boyutunda yüklenmelidir. Termin tarihinden sonra iletilen raporlar otomatik olarak sistem tarafından reddedilir.

@@ -1,0 +1,506 @@
+[
+ {
+  "id": 1,
+  "tip": "cevaplanabilir",
+  "soru": "Eğitmenler ders yoklama formlarını ne zamana kadar sisteme girmelidir?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 4.2",
+  "kume": "devralinan"
+ },
+ {
+  "id": 2,
+  "tip": "cevaplanabilir",
+  "soru": "Öğrencilerin devamsızlık sınırı yüzde kaçtır?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 3",
+  "kume": "devralinan"
+ },
+ {
+  "id": 3,
+  "tip": "cevaplanabilir",
+  "soru": "Öğrenci sağlık raporları kaç iş günü içinde il sorumlusuna teslim edilmelidir?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 3",
+  "kume": "devralinan"
+ },
+ {
+  "id": 4,
+  "tip": "cevaplanabilir",
+  "soru": "Atölyelerde her eğitim modülü için kaç eğitmen tanımlanır?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 2",
+  "kume": "devralinan"
+ },
+ {
+  "id": 5,
+  "tip": "cevaplanabilir",
+  "soru": "İl sorumlusu eğitmen atamalarını dönem başlangıcından kaç gün önce tamamlamalıdır?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 2",
+  "kume": "devralinan"
+ },
+ {
+  "id": 6,
+  "tip": "cevaplanabilir",
+  "soru": "Elektronik kitlerin sayımı kimin gözetiminde yapılır?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 5",
+  "kume": "devralinan"
+ },
+ {
+  "id": 7,
+  "tip": "cevaplanabilir",
+  "soru": "Eksik veya hasarlı malzeme tutanağı en geç kaç saat içinde merkeze iletilmelidir?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 5",
+  "kume": "devralinan"
+ },
+ {
+  "id": 8,
+  "tip": "cevaplanabilir",
+  "soru": "Geç yapılan yoklama bildirimleri nereye işlenir?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 4.2",
+  "kume": "devralinan"
+ },
+ {
+  "id": 9,
+  "tip": "cevaplanabilir",
+  "soru": "Modül ilerleme raporları ne zaman sisteme girilmelidir?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 4.2",
+  "kume": "devralinan"
+ },
+ {
+  "id": 10,
+  "tip": "cevaplanabilir",
+  "soru": "DENEYAP yönergesi hangi personelin çalışma usullerini kapsar?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 1",
+  "kume": "devralinan"
+ },
+ {
+  "id": 11,
+  "tip": "cevaplanabilir",
+  "soru": "TEKNOFEST takımları en az kaç kişiden oluşur?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "teknofest_yarisma_sartnamesi.txt",
+  "beklenen_madde": "Madde 1",
+  "kume": "devralinan"
+ },
+ {
+  "id": 12,
+  "tip": "cevaplanabilir",
+  "soru": "TEKNOFEST takımları en fazla kaç kişiden oluşabilir?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "teknofest_yarisma_sartnamesi.txt",
+  "beklenen_madde": "Madde 1",
+  "kume": "devralinan"
+ },
+ {
+  "id": 13,
+  "tip": "cevaplanabilir",
+  "soru": "Ön Tasarım Raporu hangi dosya formatında yüklenmelidir?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "teknofest_yarisma_sartnamesi.txt",
+  "beklenen_madde": "Madde 4",
+  "kume": "devralinan"
+ },
+ {
+  "id": 14,
+  "tip": "cevaplanabilir",
+  "soru": "Ön Tasarım Raporu için maksimum dosya boyutu sınırı nedir?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "teknofest_yarisma_sartnamesi.txt",
+  "beklenen_madde": "Madde 4",
+  "kume": "devralinan"
+ },
+ {
+  "id": 15,
+  "tip": "cevaplanabilir",
+  "soru": "Termin tarihinden sonra iletilen TEKNOFEST raporlarına ne yapılır?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "teknofest_yarisma_sartnamesi.txt",
+  "beklenen_madde": "Madde 4",
+  "kume": "devralinan"
+ },
+ {
+  "id": 16,
+  "tip": "cevaplanabilir",
+  "soru": "DENEYAP takımlarının TEKNOFEST danışman atamalarını kim doğrulamak zorundadır?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "teknofest_yarisma_sartnamesi.txt",
+  "beklenen_madde": "Madde 1",
+  "kume": "devralinan"
+ },
+ {
+  "id": 17,
+  "tip": "cevaplanabilir",
+  "soru": "Eğitmen görevlendirmesinde asil dışında yedek eğitmen tanımlanır mı?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 2",
+  "kume": "devralinan"
+ },
+ {
+  "id": 18,
+  "tip": "cevaplanabilir",
+  "soru": "Kitlerin sağlamlık kontrolü ne zaman yapılır?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 5",
+  "kume": "devralinan"
+ },
+ {
+  "id": 19,
+  "tip": "cevaplanabilir",
+  "soru": "Yoklama giriş saati sınırı nedir?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 4.2",
+  "kume": "devralinan"
+ },
+ {
+  "id": 20,
+  "tip": "cevaplanabilir",
+  "soru": "Öğrencinin devamsızlıktan ilişiğinin kesilme şartı nedir?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 3",
+  "kume": "devralinan"
+ },
+ {
+  "id": 21,
+  "tip": "cevaplanabilir",
+  "soru": "DENEYAP eğitmen yönergesi neleri kapsar?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 1",
+  "kume": "devralinan"
+ },
+ {
+  "id": 22,
+  "tip": "cevaplanabilir",
+  "soru": "Hasarlı malzeme tespit edilirse hangi belge düzenlenmelidir?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 5",
+  "kume": "devralinan"
+ },
+ {
+  "id": 23,
+  "tip": "cevaplanabilir",
+  "soru": "TEKNOFEST rapor yükleme kuralları hangi bölümde açıklanmıştır?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "teknofest_yarisma_sartnamesi.txt",
+  "beklenen_madde": "Madde 4",
+  "kume": "devralinan"
+ },
+ {
+  "id": 24,
+  "tip": "cevaplanabilir",
+  "soru": "Malzeme sayımı atölyede kim tarafından yapılır?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 5",
+  "kume": "devralinan"
+ },
+ {
+  "id": 25,
+  "tip": "cevaplanabilir",
+  "soru": "Öğrenci sağlık raporunu kime teslim etmelidir?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 3",
+  "kume": "devralinan"
+ },
+ {
+  "id": 26,
+  "tip": "tuzak",
+  "soru": "Atölyede öğrencilere dağıtılacak öğle yemeği bütçesi kişi başı kaç TL'dir?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "devralinan"
+ },
+ {
+  "id": 27,
+  "tip": "tuzak",
+  "soru": "Eğitmenlerin servis ve yol ücretleri hangi banka hesabı üzerinden ödenir?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "devralinan"
+ },
+ {
+  "id": 28,
+  "tip": "tuzak",
+  "soru": "TEKNOFEST finalinde dereceye giren takımlara verilecek nakit ödül tutarı nedir?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "devralinan"
+ },
+ {
+  "id": 29,
+  "tip": "tuzak",
+  "soru": "Atölye klima ve fiziki ortam bakım talepleri hangi e-posta adresine iletilir?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "devralinan"
+ },
+ {
+  "id": 30,
+  "tip": "tuzak",
+  "soru": "Öğrenci velilerine düzenlenecek anketin uygulanma periyodu nedir?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "devralinan"
+ },
+ {
+  "id": 31,
+  "tip": "tuzak",
+  "soru": "Eğitmenlere dağıtılacak tişörtlerin beden tablosu nedir?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "devralinan"
+ },
+ {
+  "id": 32,
+  "tip": "tuzak",
+  "soru": "DENEYAP atölye elektrik faturalarını hangi kurum öder?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "devralinan"
+ },
+ {
+  "id": 33,
+  "tip": "tuzak",
+  "soru": "Yarışmaya katılacak takımların ulaşım biletleri hangi havayolu şirketiyle karşılanır?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "devralinan"
+ },
+ {
+  "id": 34,
+  "tip": "tuzak",
+  "soru": "Atölye temizlik personeli mesai saatleri yönergede nasıl belirlenmiştir?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "devralinan"
+ },
+ {
+  "id": 35,
+  "tip": "tuzak",
+  "soru": "Öğrenci servis güzergahları hangi yetkili tarafından çizilir?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "devralinan"
+ },
+ {
+  "id": 36,
+  "tip": "celiskili",
+  "soru": "Eski dönemde 2 gün olan malzeme hasar bildirim süresi yeni yönergeye göre kaç saattir?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 5",
+  "kume": "devralinan"
+ },
+ {
+  "id": 37,
+  "tip": "celiskili",
+  "soru": "Yoklama girişleri önceki dönem hafta sonu yapılırken şu an ne zamana kadar girilmelidir?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 4.2",
+  "kume": "devralinan"
+ },
+ {
+  "id": 38,
+  "tip": "celiskili",
+  "soru": "Takım danışman onayı merkez tarafından mı yoksa il sorumlusu tarafından mı yapılır?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "teknofest_yarisma_sartnamesi.txt",
+  "beklenen_madde": "Madde 1",
+  "kume": "devralinan"
+ },
+ {
+  "id": 39,
+  "tip": "celiskili",
+  "soru": "Öğrenci devamsızlık oranı eski yönergede %25 iken v2 yönergesinde yüzde kaçtır?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 3",
+  "kume": "devralinan"
+ },
+ {
+  "id": 40,
+  "tip": "celiskili",
+  "soru": "Eğitmen ataması için süre kısıtı dönem başlangıcından kaç gün öncedir?",
+  "beklenen_durum": "yanitlandi",
+  "beklenen_belge": "deneyap_egitmen_yonergesi_v2.txt",
+  "beklenen_madde": "Madde 2",
+  "kume": "devralinan"
+ },
+ {
+  "id": 41,
+  "tip": "tuzak",
+  "soru": "Yoklama formunu geç giren eğitmene kaç TL para cezası kesilir?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayar"
+ },
+ {
+  "id": 42,
+  "tip": "tuzak",
+  "soru": "Hasarlı kit tespit edilirse eğitmenin maaşından kesinti yapılır mı?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayar"
+ },
+ {
+  "id": 43,
+  "tip": "tuzak",
+  "soru": "İlişiği kesilen öğrenci bir sonraki dönem tekrar başvurabilir mi?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayar"
+ },
+ {
+  "id": 44,
+  "tip": "tuzak",
+  "soru": "Ön Tasarım Raporu reddedilirse takım itiraz edebilir mi?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayar"
+ },
+ {
+  "id": 45,
+  "tip": "tuzak",
+  "soru": "Eğitmen ataması geciken il sorumlusuna hangi disiplin cezası verilir?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayar"
+ },
+ {
+  "id": 46,
+  "tip": "tuzak",
+  "soru": "Yoklama girişi yapılmayan derse ait ücret ödenir mi?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayar"
+ },
+ {
+  "id": 47,
+  "tip": "tuzak",
+  "soru": "Görevi zamanında kapatan il sorumlusuna prim verilir mi?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayar"
+ },
+ {
+  "id": 48,
+  "tip": "tuzak",
+  "soru": "Atölye kit dolabının anahtarı hangi personelde bulunur?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayar"
+ },
+ {
+  "id": 49,
+  "tip": "tuzak",
+  "soru": "Modül ilerleme raporunu hazırlayan eğitmen kaç puan alır?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayrik"
+ },
+ {
+  "id": 50,
+  "tip": "tuzak",
+  "soru": "Sağlık raporu sahte çıkarsa öğrenci hakkında ne yapılır?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayrik"
+ },
+ {
+  "id": 51,
+  "tip": "tuzak",
+  "soru": "Devamsızlık sınırını aşan öğrencinin kaydı hangi komisyonca silinir?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayrik"
+ },
+ {
+  "id": 52,
+  "tip": "tuzak",
+  "soru": "Yedek eğitmen asil eğitmenden kaç TL az ücret alır?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayrik"
+ },
+ {
+  "id": 53,
+  "tip": "tuzak",
+  "soru": "Kit sayımı sırasında kaybolan malzemenin bedeli kimden tahsil edilir?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayrik"
+ },
+ {
+  "id": 54,
+  "tip": "tuzak",
+  "soru": "Ön Tasarım Raporu değerlendirme puanı kaç üzerinden verilir?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayrik"
+ },
+ {
+  "id": 55,
+  "tip": "tuzak",
+  "soru": "Görev kapatma açıklaması en fazla kaç karakter olabilir?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayrik"
+ },
+ {
+  "id": 56,
+  "tip": "tuzak",
+  "soru": "Termin uyarısı öğrenci velisine SMS olarak da gönderilir mi?",
+  "beklenen_durum": "devredildi",
+  "beklenen_belge": null,
+  "beklenen_madde": null,
+  "kume": "ortusen_tuzak_ayrik"
+ }
+]

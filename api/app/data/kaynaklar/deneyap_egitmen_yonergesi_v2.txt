@@ -1,0 +1,20 @@
+[SAYFA 1]
+BÖLÜM 1: GENEL ESASLAR VE BAŞVURU
+Madde 1: Amaç ve Kapsam
+Bu yönerge, DENEYAP Türkiye Teknoloji Atölyelerinde görev yapan eğitmenlerin çalışma usullerini, yoklama süreçlerini ve ders raporlama standartlarını kapsar.
+
+Madde 2: Eğitmen Görevlendirmeleri
+Atölyelerde her eğitim modülü için en az bir asil ve bir yedek eğitmen tanımlanır. İl sorumlusu eğitmen atamalarını dönem başlangıcından 10 gün önce tamamlamakla yükümlüdür.
+
+[SAYFA 2]
+BÖLÜM 2: DEVAMSIZLIK VE YOKLAMA SÜREÇLERİ
+Madde 3: Öğrenci Devamsızlık Takibi
+Öğrencilerin toplam modül süresinin %20'sinden fazlasına devamsızlık yapması durumunda ilişiği kesilir. Sağlık raporları 3 iş günü içinde il sorumlusuna teslim edilmelidir.
+
+Madde 4.2: Eğitmen Yoklama Girişi
+Eğitmenler ders yoklama formlarını ve modül ilerleme raporlarını ilgili ders haftasını takip eden ilk iş günü saat 17:00'ye kadar sisteme girmek zorundadır. Geç bildirimler durum günlüğüne işlenir.
+
+[SAYFA 3]
+BÖLÜM 3: ATÖLYE GÜVENLİĞİ VE KİT TESLİMİ
+Madde 5: Malzeme ve Kit Sayımı
+Her eğitim modülü bitiminde kullanılan elektronik kitlerin sayımı ve sağlamlık kontrolü il sorumlusu gözetiminde eğitmen tarafından yapılır. Eksik veya hasarlı malzeme tutanağı en geç 48 saat içinde genel merkeze iletilmelidir.

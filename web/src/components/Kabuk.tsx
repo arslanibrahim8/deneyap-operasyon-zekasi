@@ -10,10 +10,17 @@ import { ROL_ADI, useOturum } from "@/oturum";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
+// Menude gizlemek YETMEZ; backend her istegi ayrica reddeder. Bu liste
+// yalnizca kullaniciya bosuna 403 gostermemek icin — yetki kaynagi degil.
 const MENU = [
   { yol: "/pano", ad: "Operasyon Panosu", roller: ["merkez_operasyon", "koordinator", "yetkili_yonetici"] },
   { yol: "/bugun", ad: "Bugün Ne Yapmalıyım", roller: ["il_sorumlusu"] },
   { yol: "/gorev-olustur", ad: "Görev Oluştur", roller: ["merkez_operasyon"] },
+  { yol: "/genelgeden", ad: "Genelgeden Üret", roller: ["merkez_operasyon"] },
+  { yol: "/risk", ad: "Risk Listesi", roller: ["koordinator"] },
+  { yol: "/devirler", ad: "Devir Kuyruğu", roller: ["koordinator"] },
+  { yol: "/kaynaklar", ad: "Kaynak Kütüphanesi", roller: ["bilgi_yoneticisi", "koordinator", "merkez_operasyon"] },
+  { yol: "/raporlar", ad: "Raporlar", roller: ["yetkili_yonetici"] },
 ] as const;
 
 export function Kabuk({ children }: { children: React.ReactNode }) {

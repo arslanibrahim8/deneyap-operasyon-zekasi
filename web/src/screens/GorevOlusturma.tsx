@@ -1,11 +1,11 @@
 /** Görev oluşturma — madde 3. Tek formda: başlık, açıklama, sorumlu, il, öncelik, termin.
  *  Bir görev birden çok ile aynı anda atanabilir (81 il senaryosu). */
-import { useMutation } from "@tanstack/react-query";
-import { Check } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Check, LayoutTemplate } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { IstekHatasi, api } from "@/api/istemci";
-import type { GorevOzeti, Oncelik, Sayfa } from "@/api/tipler";
+import type { GorevOzeti, Oncelik, Sablon, Sayfa } from "@/api/tipler";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Textarea } from "@/components/ui/input";
@@ -34,6 +34,24 @@ export default function GorevOlusturma() {
   const [kriterler, setKriterler] = useState([{ metin: "", zorunlu: true }]);
   const [hata, setHata] = useState<IstekHatasi | null>(null);
 
+  // Sablon YONETIM ekrani yok; uc hazir sablon veritabanindan gelir (kriter 3.3).
+  const sablonlar = useQuery({
+    queryKey: ["sablonlar"],
+    queryFn: () => api.get<Sayfa<Sablon>>("/sablonlar"),
+    retry: false,
+  });
+
+  /** Sablonu forma DOLDURUR, dogrudan kaydetmez: merkez operasyon il ve termini
+   *  gorup onaylamadan gorev olusmaz. */
+  const sablonuUygula = (s: Sablon) => {
+    const t = new Date();
+    t.setDate(t.getDate() + s.varsayilan_sure);
+    setBaslik(s.ad);
+    setAciklama(`“${s.ad}” şablonundan üretildi. Varsayılan süre ${s.varsayilan_sure} gün.`);
+    setTermin(t.toISOString().slice(0, 10));
+    setKriterler(s.varsayilan_kriterler.map((k) => ({ metin: k.metin, zorunlu: k.zorunlu })));
+  };
+
   const olustur = useMutation({
     mutationFn: () =>
       api.post<Sayfa<GorevOzeti>>("/gorevler", {
@@ -59,6 +77,30 @@ export default function GorevOlusturma() {
       <p className="mb-5 text-sm text-muted-foreground">
         Seçtiğiniz her il için ayrı bir görev satırı üretilir; durum ve termin il bazında bağımsız işler.
       </p>
+
+      {(sablonlar.data?.veriler.length ?? 0) > 0 && (
+        <Card className="mb-4">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <LayoutTemplate className="h-4 w-4" /> Şablondan başla
+            </CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Şablon, kabul kriterlerini ve varsayılan süreyi aşağıdaki forma doldurur. İl ve
+              termini onaylamadan görev oluşmaz.
+            </p>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            {sablonlar.data!.veriler.map((s) => (
+              <Button key={s.id} type="button" size="sm" variant="outline" onClick={() => sablonuUygula(s)}>
+                {s.ad}
+                <Badge variant="notr" className="ms-2">
+                  {s.varsayilan_sure} gün · {s.varsayilan_kriterler.length} kriter
+                </Badge>
+              </Button>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader className="pb-3"><CardTitle className="text-base">Görev bilgileri</CardTitle></CardHeader>

@@ -1,0 +1,28 @@
+[SAYFA 1]
+BÖLÜM 1: GÖREV AKIŞI VE DURUM BİLDİRİMİ
+Madde 1: Görevin Devralınması
+Merkezden atanan her görev il sorumlusunun ekranına Bekliyor durumunda düşer. İl sorumlusu görevi devralırken durumu Devam Ediyor olarak günceller ve hangi adımın başlatıldığını açıklama alanına yazar. Açıklama girilmeden durum değiştirilemez.
+
+Madde 2: Görev Kapatma Koşulları
+Bir görev yalnızca Devam Ediyor durumundan Tamamlandı durumuna geçirilebilir. Kapatma anında görevin zorunlu kabul kriterlerinin tamamı işaretlenmiş olmalıdır. Zorunlu kriteri eksik olan görev kapatılamaz. Bekliyor durumundaki bir görev doğrudan tamamlanamaz.
+
+[SAYFA 2]
+BÖLÜM 2: TERMİN VE GECİKME YÖNETİMİ
+Madde 3: Termin Uyarıları
+Termin tarihine 3 gün ve 1 gün kala il sorumlusuna otomatik bildirim gönderilir. Bildirimler görev ekranından ve bildirim kuyruğundan takip edilir.
+
+Madde 4: Gecikmiş Görevler
+Termin tarihi geçmiş ve tamamlanmamış görevler sistem tarafından otomatik olarak Gecikti durumuna alınır. Bu geçişi kullanıcı elle yapamaz. Gecikmiş bir görev açıklama girilerek yeniden Devam Ediyor durumuna alınabilir veya kriterleri tamamlanarak kapatılabilir.
+
+[SAYFA 3]
+BÖLÜM 3: KANIT VE BELGELEME
+Madde 5: Kabul Kriterlerinin Kanıtlanması
+Her kabul kriteri işaretlenirken gerekçe alanına hangi belgeye dayanıldığı yazılır. Zorunlu kriterler kanıt olmadan işaretlenmez. Kriter işaretlemesi görev sahibi il sorumlusu veya koordinatör tarafından yapılır.
+
+Madde 6: Kapanış Raporu
+Tamamlanan görevin kapanış açıklaması en az bir cümle içerir ve yapılan işi tarif eder. Denetim izi değiştirilemez; kapanış açıklaması sonradan düzeltilemez, ancak yeni bir açıklama eklenebilir.
+
+[SAYFA 4]
+BÖLÜM 4: SORU VE DESTEK KANALI
+Madde 7: Prosedür Sorusu Sorma
+İl sorumlusu görev ekranından prosedür sorusu sorabilir. Soru, yürürlükteki kılavuzlar üzerinden yanıtlanır ve yanıtın dayandığı madde numarası gösterilir. Kılavuzlarda karşılığı bulunmayan sorular koordinatör kuyruğuna devredilir.

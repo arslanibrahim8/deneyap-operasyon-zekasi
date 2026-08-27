@@ -56,6 +56,11 @@ def yonetici(istemci: httpx.Client) -> dict:
 
 
 @pytest.fixture(scope="session")
+def bilgi(istemci: httpx.Client) -> dict:
+    return _giris(istemci, HESAPLAR["bilgi"])
+
+
+@pytest.fixture(scope="session")
 def il_ankara(istemci: httpx.Client, merkez: dict) -> dict:
     """Ankara il sorumlusu."""
     y = istemci.get(

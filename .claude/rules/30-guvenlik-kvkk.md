@@ -58,8 +58,10 @@ Kapsam `kullanici.birim_id` → `birim.tur` üzerinden **jetondan** türetilir, 
 | `POST /belgeler` | ❌ | ❌ | ❌ | ✅ | ❌ | — |
 | `PATCH /belgeler/{id}` | ❌ | ❌ | ❌ | ✅ | ❌ | Pasife alma yalnızca bilgi yöneticisinde |
 | `POST /gorevler/{id}/sorular` | ✅ | 🔒 | ✅ | ❌ | ❌ | İS: kendi birimindeki görev |
+| `GET /gorevler/{id}/sorular` | ✅ | 🔒 | ✅ | ❌ | ✅ | İS: kendi birimi. Soru-yanıt geçmişi |
 | `GET /devirler` | ❌ | ❌ | ✅ | ❌ | ❌ | — |
 | `POST /devirler/{id}/cevap` | ❌ | ❌ | ✅ | ❌ | ❌ | — |
+| `GET /belgeler/celiskiler` | ✅ | ❌ | ✅ | ✅ | ✅ | Sürüm çelişkisi taraması |
 | `GET /raporlar/ozet` | ✅ | ❌ | ✅ | ❌ | ✅ | — |
 | `GET /raporlar/denetim-izi` | ❌ | ❌ | ❌ | ❌ | ✅ | — |
 | `GET /raporlar/icerik-boslugu` | ❌ | ❌ | ❌ | ✅ | ✅ | — |

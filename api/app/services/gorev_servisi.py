@@ -9,15 +9,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, case, func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import ayarlar
 from app.core.maskeleme import maskele
 from app.domain.durum_makinesi import GecisIstegi, gecis_dogrula
-from app.domain.enums import Durum, OlayTipi
+from app.domain.enums import Durum, OlayTipi, Oncelik
 from app.domain.yetki import Kimlik, YetkiHatasi, istenen_birim_dogrula, kapsam_dogrula
-from app.models import Birim, Gorev, GorevKriteri, GorevOlayi, Kullanici, RiskSkoru
+from app.models import Baglam, Birim, Gorev, GorevKriteri, GorevOlayi, Kullanici, RiskSkoru
 from app.schemas.gorev import (
     DurumGecisiIstegi,
     GorevOlusturma,
@@ -34,6 +34,20 @@ class BulunamadiHatasi(Exception):
         self.http_kodu = 404
 
 
+# Sozlesmedeki `sirala` degerleri. Varsayilan risk_desc: pano ilk bakista
+# "gecikmeden once gorulmesi gerekenler" listesidir.
+SIRALAMALAR = ("risk_desc", "termin_asc", "termin_desc", "oncelik_desc", "olusturma_desc")
+VARSAYILAN_SIRALAMA = "risk_desc"
+
+# Onceligi metin olarak siralamak yanlis sonuc verir ("dusuk" > "kritik").
+ONCELIK_AGIRLIGI = {
+    Oncelik.KRITIK.value: 4,
+    Oncelik.YUKSEK.value: 3,
+    Oncelik.ORTA.value: 2,
+    Oncelik.DUSUK.value: 1,
+}
+
+
 @dataclass(frozen=True)
 class GorevFiltresi:
     birim_id: int | None = None
@@ -43,6 +57,9 @@ class GorevFiltresi:
     baglam_id: int | None = None
     sorumlu_id: int | None = None
     riskli: bool | None = None
+    termin_baslangic: date | None = None
+    termin_bitis: date | None = None
+    sirala: str = VARSAYILAN_SIRALAMA
 
 
 # ── Sorgu kurulumu ────────────────────────────────────────────────────────
@@ -70,6 +87,10 @@ def _kapsamli_sorgu(kimlik: Kimlik, filtre: GorevFiltresi) -> Select:
         sorgu = sorgu.where(Gorev.baglam_id == filtre.baglam_id)
     if filtre.sorumlu_id:
         sorgu = sorgu.where(Gorev.sorumlu_id == filtre.sorumlu_id)
+    if filtre.termin_baslangic:
+        sorgu = sorgu.where(Gorev.termin >= filtre.termin_baslangic)
+    if filtre.termin_bitis:
+        sorgu = sorgu.where(Gorev.termin <= filtre.termin_bitis)
     if filtre.riskli:
         # Skor YALNIZCA henuz gecikmemis gorevler icindir (kriter 6.4).
         # Bayat skor satiri kalsa bile buradan sizmaz — iki katmanli savunma.
@@ -80,17 +101,31 @@ def _kapsamli_sorgu(kimlik: Kimlik, filtre: GorevFiltresi) -> Select:
     return sorgu
 
 
+def _siralama(sirala: str):
+    """Ikincil anahtar HER ZAMAN termin: esit skorda liste rastgele kaymasin."""
+    if sirala == "termin_asc":
+        return (Gorev.termin.asc(), Gorev.id.asc())
+    if sirala == "termin_desc":
+        return (Gorev.termin.desc(), Gorev.id.asc())
+    if sirala == "oncelik_desc":
+        return (
+            case(ONCELIK_AGIRLIGI, value=Gorev.oncelik, else_=0).desc(),
+            Gorev.termin.asc(),
+        )
+    if sirala == "olusturma_desc":
+        return (Gorev.olusturma_zamani.desc(), Gorev.id.desc())
+    # risk_desc — en riskli ustte, sonra en yakin termin
+    return (func.coalesce(RiskSkoru.skor, 0).desc(), Gorev.termin.asc())
+
+
 def gorev_listele(
     oturum: Session, kimlik: Kimlik, filtre: GorevFiltresi, atla: int, boyut: int
 ) -> tuple[list[Gorev], int]:
     sorgu = _kapsamli_sorgu(kimlik, filtre)
     toplam = oturum.scalar(select(func.count()).select_from(sorgu.subquery())) or 0
-    # Risk sirali: en riskli ustte, sonra en yakin termin
     kayitlar = list(
         oturum.scalars(
-            sorgu.order_by(func.coalesce(RiskSkoru.skor, 0).desc(), Gorev.termin.asc())
-            .offset(atla)
-            .limit(boyut)
+            sorgu.order_by(*_siralama(filtre.sirala)).offset(atla).limit(boyut)
         ).unique()
     )
     return kayitlar, toplam
@@ -111,6 +146,11 @@ def gorev_olustur(oturum: Session, kimlik: Kimlik, girdi: GorevOlusturma) -> lis
 
     Tek satir + coklu-il alani kabul edilmez; durum makinesi il bazinda bagimsiz isler.
     """
+    # Bilinmeyen baglam FK ihlaliyle 500 dondururdu; sozlesme 404 bulunamadi diyor.
+    # Kontrol dongu ONCESINDE: 81 il yaziliyorsa yarisinda patlamasin.
+    if oturum.get(Baglam, girdi.baglam_id) is None:
+        raise BulunamadiHatasi("Baglam bulunamadi.")
+
     hedefler: list[tuple[int, int]] = []  # (birim_id, sorumlu_id)
 
     if girdi.iller:

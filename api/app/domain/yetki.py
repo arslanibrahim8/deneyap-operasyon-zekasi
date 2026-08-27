@@ -59,6 +59,9 @@ ERISIM: dict[str, frozenset[Rol]] = {
     "POST /gorevler/sablondan": frozenset({MO}),
     "GET /gorevler/{id}/risk": frozenset({MO, KO, YY}),
     "GET /sablonlar": frozenset({MO, KO}),
+    # Gorev olusturma ve belge yukleme formlarinin baglam_id kaynagi.
+    # IS gorev olusturmaz; gordugu gorevin baglami govdede zaten geliyor.
+    "GET /baglamlar": frozenset({MO, KO, BY, YY}),
     "POST /taslaklar/genelgeden": frozenset({MO}),
     "POST /gorevler/toplu": frozenset({MO}),
     "GET /bildirimler": HERKES,
@@ -67,8 +70,10 @@ ERISIM: dict[str, frozenset[Rol]] = {
     "POST /belgeler": frozenset({BY}),
     "PATCH /belgeler/{id}": frozenset({BY}),
     "POST /gorevler/{id}/sorular": frozenset({MO, IS, KO}),
+    "GET /gorevler/{id}/sorular": frozenset({MO, IS, KO, YY}),
     "GET /devirler": frozenset({KO}),
     "POST /devirler/{id}/cevap": frozenset({KO}),
+    "GET /belgeler/celiskiler": frozenset({MO, KO, BY, YY}),
     "GET /raporlar/ozet": frozenset({MO, KO, YY}),
     "GET /raporlar/denetim-izi": frozenset({YY}),
     "GET /raporlar/icerik-boslugu": frozenset({BY, YY}),

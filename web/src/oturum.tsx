@@ -13,13 +13,17 @@ interface OturumDurumu {
 
 const Baglam = createContext<OturumDurumu | null>(null);
 
-/** Bes rol, bes farkli acilis (kabul kriteri 1.1). */
+/** Bes rol, bes FARKLI acilis (kabul kriteri 1.1).
+ *  Uc rolu ayni panoya dusurmek kriteri dusurur: her rolun ilk ekrani onun
+ *  ilk sorusuna cevap vermeli. Merkez "ne dagittim", il sorumlusu "bugun ne
+ *  yapmaliyim", koordinator "nerede yangin cikacak", bilgi yoneticisi "hangi
+ *  kilavuz eksik", yonetici "genel durum ne". */
 export const ROL_ANA_SAYFA: Record<Rol, string> = {
   merkez_operasyon: "/pano",
-  koordinator: "/pano",
-  yetkili_yonetici: "/pano",
   il_sorumlusu: "/bugun",
+  koordinator: "/risk",
   bilgi_yoneticisi: "/kaynaklar",
+  yetkili_yonetici: "/raporlar",
 };
 
 export const ROL_ADI: Record<Rol, string> = {

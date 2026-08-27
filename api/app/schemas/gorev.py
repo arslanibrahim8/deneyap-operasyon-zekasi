@@ -125,7 +125,12 @@ class SablondanGorev(BaseModel):
 
 
 class GorevTaslagi(BaseModel):
-    """Kapi 1'de DONDURULAN sema. Alan adlari degismez."""
+    """Kapi 1'de DONDURULAN sema. Alan adlari degismez.
+
+    `gerekce` V1'de EKLENDI; dondurulan alanlarin adi ve anlami degismedi.
+    Gerekcesiz oneri gosterilmez: merkez operasyon onceligin ve terminin NEDEN
+    o oldugunu gormeden duzeltemez.
+    """
 
     baslik: str
     aciklama: str
@@ -133,6 +138,14 @@ class GorevTaslagi(BaseModel):
     oncelik: Oncelik
     onerilen_termin: date
     kriterler: list[KriterGirdisi]
+    gerekce: str = ""
+
+
+class TaslakYaniti(BaseModel):
+    """HICBIR SEY KAYDEDILMEDI. Kaydetme POST /gorevler/toplu ile yapilir."""
+
+    kaydedilmedi: bool = True
+    taslaklar: list[GorevTaslagi]
 
 
 class GenelgeIstegi(BaseModel):

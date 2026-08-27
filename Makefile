@@ -1,6 +1,6 @@
 # DENEYAP Operasyon Zekasi
 .DEFAULT_GOAL := yardim
-.PHONY: yardim kurulum env-kontrol port-kontrol up down loglar seed migrate revision tarama test test-hizli format lint temiz
+.PHONY: yardim kurulum env-kontrol port-kontrol up down loglar seed migrate revision tarama olcum test test-hizli format lint temiz
 
 yardim:  ## Bu listeyi goster
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -48,6 +48,10 @@ tarama: env-kontrol  ## Termin taramasini elle tetikle (demo icin)
 test-hizli:  ## Uc TDD alaninin birim testleri — commit oncesi hook bunu kosar
 	@if [ -x api/.venv/bin/pytest ]; then cd api && .venv/bin/pytest tests/birim -q --no-header; \
 	else docker compose exec -T api pytest tests/birim -q --no-header; fi
+
+olcum:  ## Asistan olcum seti — uydurma orani ve kaynak isabeti
+	@if [ -x api/.venv/bin/python ]; then cd api && .venv/bin/python -m tests.olcum.kosum; \
+	else docker compose exec -T api python -m tests.olcum.kosum; fi
 
 test:  ## Tum test paketi
 	@if [ -x api/.venv/bin/pytest ]; then cd api && .venv/bin/pytest -q; \

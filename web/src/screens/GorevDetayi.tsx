@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { IstekHatasi, api } from "@/api/istemci";
 import type { Durum, GorevDetayi as GorevDetayiTipi, Olay, Risk, Sayfa } from "@/api/tipler";
+import { AsistanPaneli } from "@/components/AsistanPaneli";
 import { Hata, Yukleniyor } from "@/components/Durumlar";
 import { DurumRozeti, OncelikRozeti, TerminRozeti } from "@/components/Rozetler";
 import { Badge } from "@/components/ui/badge";
@@ -180,6 +181,9 @@ export default function GorevDetayi() {
             </CardContent>
           </Card>
         )}
+
+        {/* ── Göreve gömülü prosedür asistanı — V1 ── */}
+        {id && <AsistanPaneli gorevId={id} />}
       </div>
 
       <div className="flex flex-col gap-5">

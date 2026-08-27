@@ -6,10 +6,15 @@ import { Yukleniyor } from "@/components/Durumlar";
 import { Kabuk } from "@/components/Kabuk";
 import { ROL_ANA_SAYFA, OturumSaglayici, useOturum } from "@/oturum";
 import BugunNeYapmaliyim from "@/screens/BugunNeYapmaliyim";
+import DevirKuyrugu from "@/screens/DevirKuyrugu";
+import GenelgedenUretim from "@/screens/GenelgedenUretim";
 import Giris from "@/screens/Giris";
 import GorevDetayi from "@/screens/GorevDetayi";
 import GorevOlusturma from "@/screens/GorevOlusturma";
+import KaynakKutuphanesi from "@/screens/KaynakKutuphanesi";
 import OperasyonPanosu from "@/screens/OperasyonPanosu";
+import Raporlar from "@/screens/Raporlar";
+import RiskListesi from "@/screens/RiskListesi";
 
 const kuyruk = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -31,19 +36,14 @@ function Yonlendirici() {
         <Route path="/bugun" element={<BugunNeYapmaliyim />} />
         <Route path="/gorev-olustur" element={<GorevOlusturma />} />
         <Route path="/gorev/:id" element={<GorevDetayi />} />
-        <Route path="/kaynaklar" element={<HenuzYok ad="Kaynak kütüphanesi" />} />
+        <Route path="/genelgeden" element={<GenelgedenUretim />} />
+        <Route path="/risk" element={<RiskListesi />} />
+        <Route path="/devirler" element={<DevirKuyrugu />} />
+        <Route path="/kaynaklar" element={<KaynakKutuphanesi />} />
+        <Route path="/raporlar" element={<Raporlar />} />
         <Route path="*" element={<Navigate to={anaSayfa} replace />} />
       </Routes>
     </Kabuk>
-  );
-}
-
-function HenuzYok({ ad }: { ad: string }) {
-  return (
-    <div className="py-16 text-center">
-      <p className="font-medium">{ad}</p>
-      <p className="text-sm text-muted-foreground">Bu ekran V1 kapsamında; henüz yapılmadı.</p>
-    </div>
   );
 }
 
