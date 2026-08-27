@@ -1,6 +1,6 @@
 # DENEYAP Operasyon Zekasi
 .DEFAULT_GOAL := yardim
-.PHONY: yardim kurulum env-kontrol port-kontrol up down loglar seed migrate revision tarama olcum test test-hizli format lint temiz
+.PHONY: yardim kurulum env-kontrol port-kontrol up down loglar seed migrate revision tarama olcum test test-hizli demo-hazir format lint temiz
 
 yardim:  ## Bu listeyi goster
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -53,9 +53,17 @@ olcum:  ## Asistan olcum seti — uydurma orani ve kaynak isabeti
 	@if [ -x api/.venv/bin/python ]; then cd api && .venv/bin/python -m tests.olcum.kosum; \
 	else docker compose exec -T api python -m tests.olcum.kosum; fi
 
-test:  ## Tum test paketi
+test:  ## Tum test paketi — duman testleri CANLI veriye yazar, sonunda seed tazelenir
 	@if [ -x api/.venv/bin/pytest ]; then cd api && .venv/bin/pytest -q; \
 	else docker compose exec -T api pytest -q; fi
+	@echo ""
+	@echo "duman testleri demo veritabanina yazdi; tazeleniyor…"
+	@$(MAKE) --no-print-directory demo-hazir
+
+demo-hazir: env-kontrol  ## Demo verisini tazele: seed + termin taramasi
+	@docker compose exec -T api python -m app.services.seed >/dev/null
+	@docker compose exec -T api python -m app.scheduler --bir-kez 2>&1 | grep "tarama bitti" || true
+	@echo "demo verisi hazir."
 
 format:  ## Kodu bicimlendir
 	@if [ -x api/.venv/bin/ruff ]; then cd api && .venv/bin/ruff format .; \
